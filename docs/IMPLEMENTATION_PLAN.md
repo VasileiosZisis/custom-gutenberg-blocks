@@ -1,4 +1,4 @@
-# Implementation plan
+# Implementation plan and progress
 
 ## Repository and environment inspection
 
@@ -15,24 +15,30 @@ or tests.
 | Containers | Docker CLI 29.10.1 and Compose v5.8.1. After Docker Desktop started, an approved read-only check reached the 29.10.1 Linux x86_64 engine. The default sandbox returned a named-pipe permission error. |
 | Local WordPress | WP-CLI and wp-env were unavailable on PATH. The initial `wsl --status` check returned access denied in the sandbox. |
 
-This phase verified tooling presence, repository state, and Docker connectivity.
-The WordPress site, package installs, plugin build, and plugin checks are future
-work.
+Implementation is on `codex/gutenberg-blocks-implementation`. The plugin
+declares WordPress 6.8 and PHP 8.3. The 6.8 Core distribution exports the
+default `ServerSideRender` component, the link picker, and the alignment
+toolbar. Its Group block uses Core's border radius support. The named
+preview hook is absent from 6.8. The implementation uses one documented
+default renderer import across the target versions.
+[WordPress 6.8 preview source](https://core.svn.wordpress.org/tags/6.8/wp-includes/js/dist/server-side-render.js),
+[WordPress 6.8 Group metadata](https://core.svn.wordpress.org/tags/6.8/wp-includes/blocks/group/block.json).
 
 ## Implementation phases
 
 | Phase | Deliverable | Exit check |
 | --- | --- | --- |
-| 1. Foundation | Plugin header, GPL license, contributor readme, local build and lint configuration, two lockfiles, wp-env setup, and metadata collection registration. Use `@wordpress/create-block` as a reference or scaffold in a temporary location. | A clean build produces one manifest, metadata, assets, and the first block registers on a local core-only install. A missing build is handled gracefully. |
-| 2. Call to Action | Inline text, link controls, static serialization, and shared/editor styling. | Publish and reopen with no validation errors. The accessible frontend link appears only for complete data. |
-| 3. Feature Card | Media controls, saved image data, heading level, image placement, tone, and optional link. | Image and inspector controls survive save/reopen, responsive and RTL layouts work, and representative static markup fixtures are recorded. |
-| 4. Dynamic Posts Grid | Shared post-type eligibility, bounded query, PHP template, editor settings and preview. | Verify eligible sources, output and ordering, visibility boundaries, normalized attributes, and editor/frontend parity. |
-| 5. Release readiness | Complete automation and manual checks, translation template, readme and release metadata, and the installable ZIP. | Target matrix and [release checks](TEST_PLAN.md#release-smoke-test) pass. Install the exact ZIP on a fresh instance, then publish the archive and matching source tag. |
+| 1. Foundation | Implemented plugin header, license, readme, build and lint configuration, lockfiles, wp-env setup, and metadata registration. | A clean build produces one manifest, metadata, and assets. Check registration on the floor and current Core. |
+| 2. Call to Action | Implemented static serialization, native colors and toolbar alignment, inline text, and link controls. | Publish and reopen without a validation error. Check complete and partial link behavior. |
+| 3. Feature Card | Implemented Media Library controls, image alt text, layout and accent, optional link, and native colors and radius. | Check all settings after reopening, keyboard behavior, and responsive and RTL layouts. |
+| 4. Dynamic Posts Grid | Implemented shared type eligibility, bounded public query, PHP template, and Core renderer preview. | Verify available and unavailable sources, visibility, ordering, and editor/frontend parity. |
+| 5. Release preparation | Added the ZIP build and CI verification workflow. | Run [release checks](TEST_PLAN.md#release-smoke-test) on the generated archive. Review the intended release matrix before tagging or publishing. |
 
-Select exact tooling versions during phase 1. Verify the pinned packages'
-Node engines and runtime WordPress exports, commit `package-lock.json` and
-`composer.lock`, and use `npm ci` in CI. Use Node.js 24 for development and
-CI. Standardize on the default webpack config. [WordPress scaffolding](https://developer.wordpress.org/block-editor/reference-guides/packages/packages-create-block/),
+Use Node.js 24.18.0 or a later Node 24 patch. The lockfiles pin
+`@wordpress/scripts` 37.3.0, `@wordpress/env` 12.3.0, Playwright 1.65.2,
+Vitest 5.1.2, Vite 8.4.1, and WPCS 3.4.1. Use `npm ci` and
+`composer install` for repeatable installs. The plugin uses the default
+webpack configuration. [WordPress scaffolding](https://developer.wordpress.org/block-editor/reference-guides/packages/packages-create-block/),
 [WordPress scripts](https://developer.wordpress.org/block-editor/reference-guides/packages/packages-scripts/).
 
 ## Local WordPress workflow
@@ -40,17 +46,17 @@ CI. Standardize on the default webpack config. [WordPress scaffolding](https://d
 Use the project-local `@wordpress/env` package with its Docker runtime and
 Compose. The planned `.wp-env.json` maps the repository with
 `"plugins": ["."]`, initially pins `core` to the 7.1.5 ZIP, sets
-`phpVersion` to `"8.4"`, and uses port 8888. Enable `WP_DEBUG`,
+`phpVersion` to `"8.3"`, and uses port 8888. Dev configuration enables `WP_DEBUG`,
 `WP_DEBUG_LOG`, and `SCRIPT_DEBUG` for dev.
 Use core with the Gutenberg plugin inactive. Keep machine-specific overrides
-out of Git. Configure `.wp-env.test.json` at the root on port 8889 with a
-separate database and test-only fixtures. Set explicit core and PHP values
-per CI job. The current wp-env guide uses a separate config with `--config`
+out of Git. The root `.wp-env.test.json` pins WordPress 6.8 and PHP 8.3
+on port 8889 with a separate database. CI sets explicit core and PHP values
+per job. The current wp-env guide uses a separate config with `--config`
 and the `cli` container for isolation and diagnostics.
 [wp-env handbook](https://developer.wordpress.org/block-editor/reference-guides/packages/packages-env/),
 [WordPress release archive](https://wordpress.org/download/releases/).
 
-Once phase 1 creates the npm scripts and config, run from the repository root.
+Run from the repository root.
 Use `npm.cmd` in PowerShell if its execution policy blocks the npm script shim.
 
 ```sh
@@ -81,7 +87,7 @@ editor and frontend spot checks once a build exists. Playground uses a
 different runtime and lacks Docker's `wp-env run` workflow. Keep the
 release matrix on the Docker environment. [wp-env runtimes and commands](https://developer.wordpress.org/block-editor/reference-guides/packages/packages-env/#experimental-runtimes).
 
-## Proposed scripts and automation
+## Scripts and automation
 
 | Command | Purpose |
 | --- | --- |
@@ -91,29 +97,49 @@ release matrix on the Docker environment. [wp-env runtimes and commands](https:/
 | `npm run lint` | Run `wp-scripts lint-js` on authored JS, `lint-style` on SCSS, and `lint-pkg-json` on the npm manifest. |
 | `composer lint` | Run PHP_CodeSniffer with WordPress Coding Standards and the project text domain. PHP syntax-check authored PHP and the production templates in CI. |
 | `npm run test:unit` | `wp-scripts test-unit-js` with its project-installed Vitest runner for focused pure-JS URL and value-boundary checks. |
-| `npm run test:integration` | Run the Composer-locked PHPUnit suite in the isolated Docker environment. Use the WordPress test library and pin PHPUnit/Polyfills versions that fit the core and PHP matrix. |
+| `npm run test:integration` | Run targeted PHP fixture assertions via WP-CLI against the isolated Docker test site. |
 | `npm run test:e2e` | `wp-scripts test-e2e` with Playwright configured for `tests/e2e/`, the test site's base URL, and an isolated WordPress instance. |
 | `npm run package` | Build production assets, stage the allowlisted plugin files, create the ZIP, and verify its contents. |
 
-The current WordPress scripts handbook documents Vitest for
-`test-unit-js` and Playwright for `test-e2e`. Lock the test runners and
-verify exact requirements when implementing. For PHP tests, load the plugin
-with WordPress's test bootstrap and install the locked Composer dev
-dependencies for the container's PHP version. Run the integration and browser
-suites against separate disposable instances or in sequence with clean data.
-On a Linux CI runner, run lint, JS unit tests, and a production build on PRs.
-Run PHP integration across the supported matrix, with browser smoke on the
-minimum and current stack. Gate release packaging on those jobs and package
-installation on a fresh site. Keep browser failure traces and logs as CI
-artifacts. [WordPress scripts testing](https://developer.wordpress.org/block-editor/reference-guides/packages/packages-scripts/),
-[WordPress Coding Standards](https://github.com/WordPress/WordPress-Coding-Standards),
-[Core PHPUnit compatibility](https://make.wordpress.org/core/handbook/references/phpunit-compatibility-and-wordpress-versions/).
+The verification workflow runs lint, JS unit tests, PHP syntax checks,
+packaging, and separate WordPress integration and browser jobs for the floor
+and current stack. CI retains the ZIP, screenshots, and browser failure
+traces when available. Run broader release checks against the
+[test plan](TEST_PLAN.md). [WordPress scripts testing](https://developer.wordpress.org/block-editor/reference-guides/packages/packages-scripts/),
+[WordPress Coding Standards](https://github.com/WordPress/WordPress-Coding-Standards).
+
+## Verification run
+
+| Check | Observed result |
+| --- | --- |
+| Local tools | Node.js 24.18.0, npm 12.0.1, Composer 2.8.9, host PHP 8.4.10, Docker Engine 29.10.1, and Compose 5.8.1. |
+| Dependency installation | npm installed the development toolchain and Composer resolved, installed, and locked WPCS 3.4.1 and PHP_CodeSniffer 3.13.6. npm reported 22 advisories in the development dependency tree during the initial install. |
+| Static checks | `npm run lint`, `composer lint`, `php -l` on authored and built PHP, and `git diff --check` passed. |
+| Build and translation | `npm run build` compiled three blocks and generated the metadata manifest. WP-CLI 3.0.1 generated the POT. |
+| JS unit | `npm run test:unit` passed 14 URL cases with Vitest 5.1.2. |
+| WordPress runtime | wp-env started WordPress 6.8 and 7.1.5 with PHP 8.3.37. The PHP integration script passed on both versions, covering registration, non-REST CPT rendering, visibility, ordering, query limits, stale sources, and the global post. |
+| Browser | Chromium 159.0.8154.6 passed block insertion, saved-content validation, reopening, server preview, and frontend rendering on WordPress 6.8 and 7.1.5. The native link picker and Media Library selection, including edited alt text, passed on 6.8. Firefox 159.0 passed both workflows on 7.1.5 and Playwright WebKit 27.2 passed both on 6.8. A 6.8 browser fixture confirmed that the editor lists and renders a public non-REST CPT, omits a private CPT, and can recover from an unavailable selection. |
+| Distribution | `npm run package` produced a 28-file ZIP. The final archive passed upload, activation, and both browser tests on a separate WordPress 6.8/PHP 8.3.37 site with the Twenty Twenty-One 2.9 classic theme. |
+| Visual example | Screenshots under `dist/screenshots/` show the actual local WordPress demo in the editor and at desktop and mobile widths. The sample uses the CC0 imagery bundled with Twenty Twenty-Five. The grid was verified to stack to one column at 390 CSS pixels. |
+
+This Windows host's direct DNS probe for WordPress.org returned
+`ECONNREFUSED`, while the Windows resolver and HTTPS succeeded. The approved
+wp-env runs used a local resolver fallback for that one probe and a separate
+`WP_ENV_HOME` under `.local-tools/`. Standard wp-env commands above work when
+the host's DNS probe is available. The project includes no resolver override.
+Earlier WebKit runs flagged Core requests canceled while navigating away
+from the editor. The final tests reopen and view the content in separate
+tabs and continue to assert browser errors for each tab.
+
+Release QA still needs the remaining Core/PHP combinations, RTL checks,
+keyboard and screen-reader review, and third-party visibility-plugin checks
+for sites that need them.
 
 ## Installable ZIP
 
 1. Build from the release commit with the pinned toolchain and a clean output
    directory. Verify the tag version matches the plugin header and readme
-   stable tag. Create a fresh staging directory with
+   stable tag. The packaging script writes a fresh ZIP with
    `custom-gutenberg-blocks/` as its sole top-level folder.
 2. Stage `custom-gutenberg-blocks.php`, runtime validators in `includes/`,
    `readme.txt`, `LICENSE`, and `languages/` if populated. Stage
@@ -126,13 +152,9 @@ artifacts. [WordPress scripts testing](https://developer.wordpress.org/block-edi
    Docker config, and repository metadata outside the install archive.
    The build's WordPress dependencies resolve from Core. PHP loads only the
    shipped plugin files and core APIs.
-4. Archive the staging directory as
-   `custom-gutenberg-blocks-<version>.zip`, keeping the slug folder inside
-   the ZIP. A release job can use the runner's `zip` CLI to archive from
-   the staging parent. Locally, PowerShell's `Compress-Archive -Path
-   .\custom-gutenberg-blocks -DestinationPath <zip-path>` works from the
-   staging parent. Archive destination belongs outside the staged plugin
-   folder. Inspect the archive listing and run the [ZIP smoke test](TEST_PLAN.md#release-smoke-test).
+4. `npm run package` writes `dist/custom-gutenberg-blocks-<version>.zip`
+   and checks its contents using the pinned development ZIP library.
+   Inspect the archive and run the [ZIP smoke test](TEST_PLAN.md#release-smoke-test).
 5. Link the matching tagged source and build instructions from the plugin
    readme and the release page. Keep the matching source publicly available
    with the GPL notice and license text.

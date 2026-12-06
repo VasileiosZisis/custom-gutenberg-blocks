@@ -1,0 +1,70 @@
+.wp-block-vz-blocks-call-to-action {
+	padding: clamp(1.5rem, 5%, 3.75rem);
+	border-radius: 1.25rem;
+	overflow-wrap: anywhere;
+	text-align: start;
+
+	&:not(.has-background) {
+		background: linear-gradient(135deg, #10243b, #1d3554 68%, #254e63);
+	}
+
+	&:not(.has-background, .has-text-color) {
+		color: #f4f8fc;
+	}
+
+	&:empty {
+		display: none;
+	}
+
+	.vz-cta__heading {
+		margin: 0;
+		color: inherit;
+		font-family: inherit;
+		font-size: clamp(1.625rem, 1.25rem + 1.9vw, 2.75rem);
+		font-weight: 700;
+		letter-spacing: -0.035em;
+		line-height: 1.12;
+	}
+
+	.vz-cta__body {
+		margin: 0;
+		font-size: 1.0625rem;
+		line-height: 1.6;
+		white-space: normal;
+	}
+
+	.vz-cta__heading + .vz-cta__body {
+		margin-block-start: 0.75rem;
+	}
+
+	.vz-cta__link {
+		display: inline-block;
+		box-sizing: border-box;
+		max-inline-size: 100%;
+		padding: 0.72rem 1.25rem;
+		border: 1px solid #a9deb8;
+		border-radius: 0.5rem;
+		background: #d3f5de;
+		color: #102b20;
+		font-size: 0.9375rem;
+		font-weight: 700;
+		line-height: 1.4;
+		text-decoration: none;
+	}
+
+	.vz-cta__heading + .vz-cta__link,
+	.vz-cta__body + .vz-cta__link {
+		margin-block-start: 1.25rem;
+	}
+
+	a.vz-cta__link:hover {
+		background: #b6e9c6;
+		color: #102b20;
+	}
+
+	a.vz-cta__link:focus-visible {
+		outline: 2px solid currentcolor;
+		outline-offset: 3px;
+		box-shadow: 0 0 0 5px #fff;
+	}
+}

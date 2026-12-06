@@ -2,7 +2,8 @@
 
 ## Status and release matrix
 
-All plugin checks below are planned. Use a clean WordPress install with Core's
+This is the release coverage plan. Refer to the implementation plan for
+executed checks. Use a clean WordPress install with Core's
 block editor, a production build, and the Gutenberg plugin inactive. Record
 the exact core and PHP patch versions, theme, browser, release commit, and
 result. The [environment inspection](IMPLEMENTATION_PLAN.md#repository-and-environment-inspection)
@@ -10,9 +11,9 @@ records the checks that ran during planning.
 
 | Environment | Coverage |
 | --- | --- |
-| Minimum branch, initially WordPress 7.0.9 | PHP 8.3, 8.4, and 8.5 integration. Chromium editor and ZIP smoke on 8.3. |
+| Minimum branch, initially WordPress 6.8.13 | PHP 8.3 and 8.4 integration. Chromium editor and ZIP smoke on 8.3. |
 | Current branch, initially WordPress 7.1.5 | PHP 8.3, 8.4, and 8.5 integration. Chromium editor and ZIP smoke on 8.5. |
-| Exact declared WordPress floor, 7.0 initial release | Isolated activation, metadata registration, editor load, and grid preview on PHP 8.3 before claiming the 7.0 floor. |
+| Exact declared WordPress floor, 6.8 initial release | Isolated activation, metadata registration, editor load, and grid preview on PHP 8.3. |
 | Theme and browser coverage on the current stack | One bundled block theme and one representative classic theme. Run keyboard and responsive smoke in current Chromium, Firefox, and Safari/WebKit. Record the browser or engine actually used. |
 
 Review current stable versions before release and update matrix pins
@@ -56,8 +57,9 @@ Keep fixture cleanup confined to disposable test instances.
 
 Run the planned commands below after implementation, with the separate
 `.wp-env.test.json` configuration and test data provisioned by the suite.
-The integration script should invoke `wp-env run cli` with the test config
-and plugin working directory. Browser tests use the configured test site URL.
+The integration script invokes `wp-env run cli` with the test config and
+plugin working directory, then runs the PHP fixture assertions through
+WP-CLI. Browser tests use the configured test site URL.
 
 ```sh
 npm run lint
@@ -87,6 +89,8 @@ Record any skipped coverage alongside executed checks.
   rejected and never becomes a clickable anchor.
 - Verify empty content produces no visibly styled panel, and a long heading,
   long label, or narrow column wraps without overflow.
+- Change background/text colors and toolbar alignment. Verify static output
+  and reopen the editor to confirm the settings were retained.
 
 ### Feature Card
 
@@ -99,6 +103,8 @@ Record any skipped coverage alongside executed checks.
   when the card stacks and when direction is RTL.
 - Verify informative versus decorative images through the accessible tree,
   and ensure the anchor has a usable accessible name.
+- Set a native background and border radius with a feature accent selected.
+  Verify all appearance settings persist and the accent stays independent.
 
 ### Dynamic Posts Grid
 

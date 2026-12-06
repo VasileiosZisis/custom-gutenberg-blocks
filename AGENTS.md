@@ -12,8 +12,8 @@ block names, `VZ_Blocks` for PHP code that needs a namespace, and
   before changing block behavior, dependencies, version floors, or release contents.
 - The initial scope covers Call to Action, Feature Card, and Dynamic Posts Grid.
   Keep additions within the requested task and use WordPress core APIs and UI.
-- Treat WordPress 7.0 and PHP 8.3 as the proposed minimums until reviewed. Code
-  against the adopted floors and report actual tested versions separately.
+- Target WordPress 6.8 and PHP 8.3 as the declared minimums. Check Core package
+  exports at the floor and report actual tested versions separately.
 - Use JavaScript, PHP, SCSS, and the project's locked `@wordpress/scripts`
   toolchain. WordPress supplies React and the editor packages at runtime.
 

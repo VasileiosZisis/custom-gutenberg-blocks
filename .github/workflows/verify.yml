@@ -1,0 +1,70 @@
+name: Verify plugin
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.18.0
+          cache: npm
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+      - run: npm ci
+      - run: composer install --no-interaction --no-progress
+      - run: npm run lint
+      - run: composer lint
+      - run: npm run test:unit
+      - run: npm run package
+      - run: find custom-gutenberg-blocks.php includes src build tests -name '*.php' -print0 | xargs -0 -n 1 php -l
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installable-plugin
+          path: dist/*.zip
+
+  wordpress:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - wordpress: '6.8'
+            php: '8.3'
+          - wordpress: '7.1.5'
+            php: '8.5'
+    env:
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      WP_BASE_URL: http://localhost:8889
+      WP_ENV_CORE: https://wordpress.org/wordpress-${{ matrix.wordpress }}.zip
+      WP_ENV_PHP_VERSION: ${{ matrix.php }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.18.0
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run wp-env -- start --config=.wp-env.test.json
+      - run: npm run test:integration
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wordpress-${{ matrix.wordpress }}-php-${{ matrix.php }}
+          path: test-results/
+          if-no-files-found: ignore
+      - run: npm run wp-env -- stop --config=.wp-env.test.json
+        if: always()

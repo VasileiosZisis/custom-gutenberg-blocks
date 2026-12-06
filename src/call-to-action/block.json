@@ -1,0 +1,26 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "vz-blocks/call-to-action",
+  "version": "0.1.0",
+  "title": "Call to Action",
+  "category": "design",
+  "icon": "megaphone",
+  "description": "Highlight a message and give readers a clear next step.",
+  "keywords": [ "cta", "button", "banner" ],
+  "textdomain": "custom-gutenberg-blocks",
+  "attributes": {
+    "heading": { "type": "string", "source": "html", "selector": ".vz-cta__heading", "default": "" },
+    "body": { "type": "string", "source": "html", "selector": ".vz-cta__body", "default": "" },
+    "linkLabel": { "type": "string", "default": "" },
+    "linkUrl": { "type": "string", "default": "" },
+    "textAlignment": { "type": "string", "enum": [ "left", "center", "right" ] }
+  },
+  "supports": {
+    "html": false,
+    "color": { "background": true, "text": true, "gradients": false }
+  },
+  "editorScript": "file:./index.js",
+  "editorStyle": "file:./index.css",
+  "style": "file:./style-index.css"
+}

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "vz-blocks/dynamic-posts-grid",
+  "version": "0.1.0",
+  "title": "Dynamic Posts Grid",
+  "category": "widgets",
+  "icon": "grid-view",
+  "description": "Display a responsive grid of posts from a single public post type.",
+  "keywords": [ "posts", "query", "cards" ],
+  "textdomain": "custom-gutenberg-blocks",
+  "attributes": {
+    "postType": { "type": "string", "default": "post" },
+    "postsPerPage": { "type": "integer", "default": 6 },
+    "columns": { "type": "integer", "default": 3 },
+    "orderBy": { "type": "string", "default": "date" },
+    "order": { "type": "string", "default": "desc" },
+    "headingLevel": { "type": "integer", "default": 3 },
+    "showImage": { "type": "boolean", "default": true },
+    "showDate": { "type": "boolean", "default": true },
+    "showExcerpt": { "type": "boolean", "default": false }
+  },
+  "supports": { "html": false },
+  "editorScript": "file:./index.js",
+  "editorStyle": "file:./index.css",
+  "style": "file:./style-index.css",
+  "render": "file:./render.php"
+}

@@ -1,0 +1,24 @@
+{
+  "name": "vasileioszisis/custom-gutenberg-blocks",
+  "description": "Development tooling for Custom Gutenberg Blocks",
+  "type": "wordpress-plugin",
+  "license": "GPL-2.0-or-later",
+  "require": {
+    "php": ">=8.3"
+  },
+  "require-dev": {
+    "wp-coding-standards/wpcs": "3.4.1"
+  },
+  "config": {
+    "allow-plugins": {
+      "dealerdirect/phpcodesniffer-composer-installer": true
+    },
+    "platform": {
+      "php": "8.3.0"
+    },
+    "sort-packages": true
+  },
+  "scripts": {
+    "lint": "phpcs"
+  }
+}

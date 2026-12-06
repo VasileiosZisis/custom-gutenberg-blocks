@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<ruleset name="Custom Gutenberg Blocks">
+	<file>custom-gutenberg-blocks.php</file>
+	<file>includes</file>
+	<file>src</file>
+	<arg name="extensions" value="php"/>
+	<rule ref="WordPress"/>
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="custom-gutenberg-blocks"/>
+			</property>
+		</properties>
+	</rule>
+</ruleset>

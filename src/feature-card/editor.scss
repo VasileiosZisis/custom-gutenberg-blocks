@@ -1,0 +1,8 @@
+@use "../shared/link-control";
+
+.vz-feature-card-media-controls {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin-block-start: 0.75rem;
+}

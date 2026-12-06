@@ -1,0 +1,46 @@
+{
+  "name": "custom-gutenberg-blocks",
+  "version": "0.1.0",
+  "description": "Three native WordPress blocks for calls to action, feature cards, and curated post grids.",
+  "author": "Vasilis Zisis",
+  "license": "GPL-2.0-or-later",
+  "keywords": [ "wordpress", "gutenberg", "blocks" ],
+  "homepage": "https://github.com/VasileiosZisis/custom-gutenberg-blocks",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/VasileiosZisis/custom-gutenberg-blocks.git"
+  },
+  "bugs": {
+    "url": "https://github.com/VasileiosZisis/custom-gutenberg-blocks/issues"
+  },
+  "private": true,
+  "engines": {
+    "node": "^24.18.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@wordpress/block-editor": "20.2.0",
+    "@wordpress/blocks": "17.3.0",
+    "@wordpress/components": "45.1.0",
+    "@wordpress/element": "10.3.0",
+    "@wordpress/env": "12.3.0",
+    "@wordpress/i18n": "7.3.0",
+    "@wordpress/scripts": "37.3.0",
+    "@wordpress/server-side-render": "7.3.0",
+    "adm-zip": "0.6.1",
+    "vite": "8.4.1",
+    "vitest": "5.1.2"
+  },
+  "scripts": {
+    "build": "wp-scripts build --blocks-manifest",
+    "start": "wp-scripts start --blocks-manifest",
+    "wp-env": "wp-env",
+    "lint": "npm run lint:js && npm run lint:style && wp-scripts lint-pkg-json",
+    "lint:js": "wp-scripts lint-js src tests playwright.config.js scripts",
+    "lint:style": "wp-scripts lint-style \"src/**/*.scss\"",
+    "test:unit": "wp-scripts test-unit-js tests/unit",
+    "test:integration": "wp-env run cli --config=.wp-env.test.json --env-cwd=wp-content/plugins/custom-gutenberg-blocks wp eval-file tests/integration/grid.php",
+    "test:e2e": "wp-scripts test-e2e --wp-env-config=.wp-env.test.json",
+    "package": "npm run build && node scripts/package.mjs"
+  }
+}

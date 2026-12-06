@@ -18,27 +18,27 @@ database tables or settings. Full Site Editor workflows, multisite, arbitrary
 theme/plugin combinations, and headless rendering are outside the initial
 verification scope.
 
-## Proposed compatibility
+## Declared compatibility
 
 | Area | Target |
 | --- | --- |
-| WordPress | Minimum 7.0. Test the latest patches of the minimum and current branches at release. |
-| PHP | Minimum 8.3. Target branches 8.3, 8.4, and 8.5 for release verification. |
+| WordPress | Minimum 6.8. Test the initial release at the floor and the latest patches of the floor and current branches. |
+| PHP | Minimum 8.3. Target PHP 8.3 and 8.4 on WordPress 6.8, and PHP 8.3–8.5 on the current Core series. |
 | Authoring | Core block editor, with core packages supplied by WordPress and the Gutenberg plugin inactive. |
 | Development | Node.js 24 LTS, npm and Composer lockfiles, Docker with Compose, and a project-local `@wordpress/env` package. |
 
-As of 2026-12-06 the WordPress release archive lists 7.1.5 as current and 7.0.9
-as the latest 7.0 patch. WordPress.org recommends PHP 8.3 or later and the Core
-compatibility table lists PHP 8.3 through 8.5 for both branches. The plugin floors
-are project choices. WordPress 7.0 gives the portfolio a focused Core baseline
-while retaining a previous branch, and PHP 8.3 retains a security-maintained
-branch. WordPress 6.8 already provides the selected registration API. Refresh
-the target matrix before release and claim compatibility only for tested
-configurations. [WordPress releases](https://wordpress.org/download/releases/),
+As of 2026-12-06 the WordPress release archive lists 7.1.5 as current and
+6.8.13 as the latest 6.8 patch. WordPress 6.8 provides metadata collection
+registration, the default `ServerSideRender` component, and the editor
+controls used here. The named preview hook is absent from the shipped 6.8
+bundle. PHP 8.3 is the security-maintained floor. Core's compatibility table
+lists PHP 8.3 and 8.4 for WordPress 6.8. Refresh the matrix before release and
+claim compatibility for tested configurations. [WordPress releases](https://wordpress.org/download/releases/),
 [WordPress requirements](https://wordpress.org/about/requirements/),
 [Core PHP compatibility](https://make.wordpress.org/core/handbook/references/php-compatibility-and-wordpress-versions/),
 [PHP support dates](https://www.php.net/supported-versions.php),
 [block registration](https://developer.wordpress.org/block-editor/getting-started/fundamentals/registration-of-a-block/),
+[Core 6.8 preview bundle](https://core.svn.wordpress.org/tags/6.8/wp-includes/js/dist/server-side-render.js),
 [Node.js release schedule](https://nodejs.org/en/about/previous-releases).
 
 ## Shared editor and frontend behavior
@@ -71,11 +71,14 @@ and optional button-styled link.
 | `body` | string, empty | HTML of the stable paragraph selector. Inline `RichText`. |
 | `linkLabel` | string, empty | Block delimiter. Labeled `TextControl`. |
 | `linkUrl` | string, empty | Block delimiter. `LinkControl` in a labeled editor popover. |
+| `textAlignment` | string, unset | Block delimiter. Core `AlignmentToolbar` for left, center, and right. Unset aligns to the reading start. |
 
 Static `save()` emits a wrapper with an `h2` and paragraph when authored, plus
 an anchor when the link is complete. Editor help describes where an `h2` fits
 in the document hierarchy. The empty editor shows prompts, and an empty
 published block has no visible text, link, or panel styling.
+Core's color supports provide background and text colors to allow matching
+contrast choices. Edited alignment and colors persist through static save.
 
 **Acceptance.** Authors can insert, edit, publish, and reopen without a block
 validation warning. Formatting and accepted URLs persist. The anchor is
@@ -104,6 +107,9 @@ positive width and height when both are available, and omits the image when
 removed or unusable. Image and link are independent. Shared styles stack the
 image above text in a narrow container in both layouts, and `start` follows
 the site's reading direction.
+Core's Color and Border panels provide background, text color, and radius.
+The accent choice changes the border and shadow, so it remains independent
+of an author-selected surface color.
 
 **Acceptance.** Authors can add, replace, and remove an image, override its alt
 text, and change heading level, position, and tone. Those settings survive
@@ -135,6 +141,8 @@ non-built-in, public, and publicly queryable through WordPress. REST exposure
 is optional for a custom type. PHP displays only published, password-free
 records, ignoring sticky promotion. Date/title ties use post ID in the
 selected direction. A published host post may appear when it matches the query.
+Sites with membership or content-restriction plugins should check the
+visibility rules of their chosen source types in context.
 Release scope ends at one post type per block, a bounded count, and basic
 ordering. Pagination, filters, taxonomies, and custom field output are
 outside scope.
@@ -155,14 +163,14 @@ Publishing, updating, or unpublishing a source item changes the live grid
 without editing the host post, subject to normal site caching. Only eligible
 public records appear, ordered and limited as configured.
 
-## Decisions for review
+## Adopted decisions
 
-- Adopt WordPress 7.0 and PHP 8.3 as the initial floors, with PHP 8.3–8.5 in
-  the release matrix.
+- WordPress 6.8 and PHP 8.3 are the declared initial floors. The test matrix
+  follows Core's PHP support per WordPress branch.
 - Keep the initial grid at one source and at most 12 posts. Include eligible
   CPTs without REST exposure, preserve an unavailable selection in the editor,
   and hide empty grids publicly.
 - Use the core block-renderer endpoint for a PHP-accurate editor preview.
   Validate preview behavior for normal author roles before release.
-- Confirm initial distribution as a versioned repository release with a
-  matching source tag. WordPress.org submission can be scoped independently.
+- Prepare an installable ZIP for a future versioned repository release with a
+  matching source tag. Publication awaits approval.
