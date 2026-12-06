@@ -1,14 +1,28 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 async function openEditor( page, path ) {
 	await page.goto( path );
-	const welcome = page.getByRole( 'dialog', { name: /welcome/i } );
-	if ( await welcome.isVisible() ) {
-		await welcome.getByRole( 'button', { name: /close/i } ).click();
-	}
-	await page.waitForFunction( () =>
-		window.wp?.data?.select( 'core/block-editor' )?.getBlockOrder()
+	await page.waitForFunction(
+		() =>
+			typeof window.wp?.data
+				?.select( 'core/preferences' )
+				?.get( 'core/edit-post', 'welcomeGuide' ) === 'boolean'
 	);
+	const showWelcome = await page.evaluate( () =>
+		window.wp.data
+			.select( 'core/preferences' )
+			.get( 'core/edit-post', 'welcomeGuide' )
+	);
+	if ( showWelcome ) {
+		await page
+			.getByRole( 'dialog', { name: /welcome/i } )
+			.getByRole( 'button', { name: /close/i } )
+			.click();
+	}
+	await page
+		.getByRole( 'button', { name: 'Block Inserter', exact: true } )
+		.waitFor();
 }
 
 async function editorCanvas( page ) {
@@ -40,7 +54,9 @@ async function insertBlock( page, name ) {
 
 async function login( page ) {
 	await page.goto( '/wp-login.php' );
-	await page.locator( '#user_login' ).fill( process.env.WP_USER || 'admin' );
+	const username = page.locator( '#user_login' );
+	await expect( username ).toBeFocused();
+	await username.fill( process.env.WP_USER || 'admin' );
 	await page
 		.locator( '#user_pass' )
 		.fill( process.env.WP_PASSWORD || 'password' );
@@ -51,6 +67,7 @@ async function login( page ) {
 test( 'native blocks insert, save, reopen, and render on the frontend', async ( {
 	page,
 	context,
+	browser,
 }, testInfo ) => {
 	const browserErrors = [];
 	page.on( 'pageerror', ( error ) => browserErrors.push( error.message ) );
@@ -144,6 +161,30 @@ test( 'native blocks insert, save, reopen, and render on the frontend', async ( 
 			showImage: false,
 			showDate: false,
 		} );
+		data.dispatch( 'core/block-editor' ).duplicateBlocks(
+			[ cta.clientId, card.clientId, grid.clientId ],
+			false
+		);
+		const copied = blockEditor
+			.getBlocks()
+			.filter(
+				( block ) =>
+					! [ cta.clientId, card.clientId, grid.clientId ].includes(
+						block.clientId
+					)
+			);
+		update( copied[ 0 ].clientId, {
+			heading: 'Make a separate choice',
+			linkLabel: 'Read the checklist',
+			style: undefined,
+		} );
+		update( copied[ 1 ].clientId, {
+			heading: 'Edit a separate card',
+			headingLevel: 3,
+			tone: 'neutral',
+			style: undefined,
+		} );
+		update( copied[ 2 ].clientId, { postsPerPage: 1, columns: 1 } );
 		await data.dispatch( 'core/editor' ).editPost( {
 			status: 'publish',
 			title: 'Field guide to native blocks',
@@ -163,25 +204,32 @@ test( 'native blocks insert, save, reopen, and render on the frontend', async ( 
 		'/wp-admin/post.php?post=' + saved.id + '&action=edit'
 	);
 	const reloaded = await editorCanvas( reopenedPage );
-	await expect( reloaded.locator( '.vz-cta__heading' ) ).toHaveText(
-		'Make the next step clear'
-	);
+	await expect( reloaded.locator( '.vz-cta__heading' ) ).toHaveText( [
+		'Make the next step clear',
+		'Make a separate choice',
+	] );
 	await expect(
 		reloaded.locator( 'h4.vz-feature-card__heading' )
 	).toHaveText( 'Build with native blocks' );
+	await expect(
+		reloaded.locator( 'h3.vz-feature-card__heading' )
+	).toHaveText( 'Edit a separate card' );
 	await expect(
 		reloaded.locator( '.vz-posts-grid__item' ).first()
 	).toBeVisible();
 	const blocks = await reopenedPage.evaluate( () =>
 		window.wp.data.select( 'core/block-editor' ).getBlocks()
 	);
-	expect( blocks ).toHaveLength( 3 );
+	expect( blocks ).toHaveLength( 6 );
 	expect( blocks.every( ( block ) => block.isValid ) ).toBe( true );
 
 	await reopenedPage.screenshot( {
 		path: testInfo.outputPath( 'editor.png' ),
 	} );
-	const frontend = await context.newPage();
+	const publicContext = await browser.newContext( {
+		viewport: page.viewportSize(),
+	} );
+	const frontend = await publicContext.newPage();
 	frontend.on( 'pageerror', ( error ) =>
 		browserErrors.push( error.message )
 	);
@@ -190,15 +238,24 @@ test( 'native blocks insert, save, reopen, and render on the frontend', async ( 
 		frontend.getByRole( 'link', { name: 'Explore the guide' } )
 	).toHaveAttribute( 'href', '#field-guide' );
 	await expect(
-		frontend.locator( '.wp-block-vz-blocks-call-to-action' )
+		frontend.getByRole( 'link', { name: 'Read the checklist' } )
+	).toBeVisible();
+	await expect(
+		frontend.locator( '.wp-block-vz-blocks-call-to-action' ).first()
 	).toHaveCSS( 'text-align', 'center' );
 	await expect(
-		frontend.locator( '.wp-block-vz-blocks-feature-card' )
+		frontend.locator( '.wp-block-vz-blocks-feature-card' ).first()
 	).toHaveCSS( 'border-top-left-radius', '24px' );
 	await expect(
 		frontend.locator( '.vz-posts-grid__item' ).first()
 	).toBeVisible();
 	await expect( frontend.locator( '.vz-posts-grid time' ) ).toHaveCount( 0 );
+	await expect(
+		frontend.locator( '.is-columns-2 .vz-posts-grid__item' )
+	).toHaveCount( 2 );
+	await expect(
+		frontend.locator( '.is-columns-1 .vz-posts-grid__item' )
+	).toHaveCount( 1 );
 	await expect(
 		frontend.locator( 'script[src*="custom-gutenberg-blocks/build"]' )
 	).toHaveCount( 0 );
@@ -206,7 +263,45 @@ test( 'native blocks insert, save, reopen, and render on the frontend', async ( 
 		path: testInfo.outputPath( 'frontend.png' ),
 		fullPage: true,
 	} );
+	const { violations } = await new AxeBuilder( { page: frontend } )
+		.include( '.wp-block-vz-blocks-call-to-action' )
+		.include( '.wp-block-vz-blocks-feature-card' )
+		.include( '.vz-posts-grid' )
+		.withTags( [ 'wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa' ] )
+		.analyze();
+	expect( violations ).toEqual( [] );
+
+	const title = 'New grid entry ' + Date.now();
+	const newSource = frontend.locator( '.vz-posts-grid' ).getByRole( 'link', {
+		name: title,
+		exact: true,
+	} );
+	await expect( newSource ).toHaveCount( 0 );
+	await page.evaluate(
+		( postTitle ) =>
+			window.wp.apiFetch( {
+				path: '/wp/v2/posts',
+				method: 'POST',
+				data: { title: postTitle, status: 'publish' },
+			} ),
+		title
+	);
+	await frontend.reload();
+	await expect( newSource ).toHaveCount( 2 );
+
+	await frontend.setViewportSize( { width: 320, height: 900 } );
+	await expect(
+		frontend.locator( '.is-columns-2 .vz-posts-grid__items' )
+	).toHaveCSS( 'grid-template-columns', /^[\d.]+px$/ );
+	expect(
+		await frontend.evaluate(
+			() =>
+				document.documentElement.scrollWidth <=
+				document.documentElement.clientWidth
+		)
+	).toBe( true );
 	expect( browserErrors ).toEqual( [] );
+	await publicContext.close();
 } );
 
 test( 'native link and Media Library controls retain their values', async ( {
@@ -214,21 +309,24 @@ test( 'native link and Media Library controls retain their values', async ( {
 } ) => {
 	await login( page );
 	await openEditor( page, '/wp-admin/post-new.php' );
-	const media = await page.evaluate( async () => {
+	const [ media, replacement ] = await page.evaluate( async () => {
 		const png =
 			'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a6VEAAAAASUVORK5CYII=';
-		const form = new FormData();
-		form.append(
-			'file',
-			await ( await fetch( png ) ).blob(),
-			'vz-feature-fixture.png'
-		);
-		form.append( 'alt_text', 'Sample fixture' );
-		return window.wp.apiFetch( {
-			path: '/wp/v2/media',
-			method: 'POST',
-			body: form,
-		} );
+		const image = await ( await fetch( png ) ).blob();
+		const upload = ( filename, alt ) => {
+			const form = new FormData();
+			form.append( 'file', image, filename + '.png' );
+			form.append( 'alt_text', alt );
+			return window.wp.apiFetch( {
+				path: '/wp/v2/media',
+				method: 'POST',
+				body: form,
+			} );
+		};
+		return Promise.all( [
+			upload( 'vz-feature-fixture', 'Sample fixture' ),
+			upload( 'vz-feature-replacement', 'Replacement fixture' ),
+		] );
 	} );
 
 	await insertBlock( page, 'Call to Action' );
@@ -237,13 +335,26 @@ test( 'native link and Media Library controls retain their values', async ( {
 	await page
 		.getByRole( 'textbox', { name: 'Link text' } )
 		.fill( 'Read the guide' );
-	await page.getByRole( 'button', { name: 'Set destination' } ).click();
+	const setDestination = page.getByRole( 'button', {
+		name: 'Set destination',
+	} );
+	await page.keyboard.press( 'Tab' );
+	await expect( setDestination ).toBeFocused();
+	await page.keyboard.press( 'Enter' );
 	const destination = page.getByPlaceholder( 'Search or type URL' );
+	await expect( destination ).toBeFocused();
+	await page.keyboard.press( 'Escape' );
+	await expect( destination ).toBeHidden();
+	await expect( setDestination ).toBeFocused();
+	await page.keyboard.press( 'Enter' );
 	await destination.fill( '#overview' );
 	await destination.press( 'Enter' );
 	await expect( editor.locator( '.vz-cta__link' ) ).toHaveText(
 		'Read the guide'
 	);
+	await expect(
+		page.getByRole( 'button', { name: 'Edit destination' } )
+	).toBeFocused();
 
 	await insertBlock( page, 'Feature Card' );
 	await editor
@@ -262,9 +373,31 @@ test( 'native link and Media Library controls retain their values', async ( {
 		'alt',
 		'Sample fixture'
 	);
-	await page
-		.getByRole( 'textbox', { name: 'Alternative text' } )
-		.fill( 'Updated image description' );
+	const alt = page.getByRole( 'textbox', { name: 'Alternative text' } );
+	await alt.fill( 'Updated image description' );
+	await expect(
+		editor.getByRole( 'img', { name: 'Updated image description' } )
+	).toBeVisible();
+	await page.keyboard.press( 'Tab' );
+	await expect(
+		page.getByRole( 'button', { name: 'Replace image' } )
+	).toBeFocused();
+	await page.keyboard.press( 'Enter' );
+	await library.getByRole( 'tab', { name: 'Media Library' } ).click();
+	await library
+		.locator( '[data-id="' + replacement.id + '"].attachment' )
+		.click();
+	await library
+		.getByRole( 'button', { name: 'Select', exact: true } )
+		.click();
+	await expect(
+		editor.getByRole( 'img', { name: 'Replacement fixture' } )
+	).toBeVisible();
+	await alt.fill( '' );
+	await expect( editor.locator( '.vz-feature-card__image' ) ).toHaveAttribute(
+		'alt',
+		''
+	);
 
 	const id = await page.evaluate( async () => {
 		const { data } = window.wp;
@@ -281,7 +414,10 @@ test( 'native link and Media Library controls retain their values', async ( {
 	);
 	await expect(
 		reopened.locator( '.vz-feature-card__image' )
-	).toHaveAttribute( 'alt', 'Updated image description' );
+	).toHaveAttribute( 'src', replacement.source_url );
+	await expect(
+		reopened.locator( '.vz-feature-card__image' )
+	).toHaveAttribute( 'alt', '' );
 	expect(
 		await page.evaluate( () =>
 			window.wp.data
@@ -290,4 +426,57 @@ test( 'native link and Media Library controls retain their values', async ( {
 				.every( ( block ) => block.isValid )
 		)
 	).toBe( true );
+} );
+
+test( 'grid preview announces loading, empty, and error states through WordPress', async ( {
+	page,
+} ) => {
+	await login( page );
+	await openEditor( page, '/wp-admin/post-new.php' );
+	let respond;
+	const loading = new Promise( ( resolve ) => {
+		respond = resolve;
+	} );
+	let failing = false;
+	await page.route(
+		( url ) =>
+			( url.searchParams.get( 'rest_route' ) || url.pathname ).includes(
+				'/block-renderer/vz-blocks/dynamic-posts-grid'
+			),
+		async ( route ) => {
+			await loading;
+			if ( failing ) {
+				await route.fulfill( {
+					status: 500,
+					json: {
+						code: 'qa_preview_error',
+						message: 'QA preview error',
+					},
+				} );
+			} else {
+				await route.fulfill( { json: { rendered: '' } } );
+			}
+		}
+	);
+	try {
+		await page.evaluate( () => {
+			const { blocks, data } = window.wp;
+			data.dispatch( 'core/block-editor' ).insertBlock(
+				blocks.createBlock( 'vz-blocks/dynamic-posts-grid' )
+			);
+		} );
+		const announcements = page.locator( '#a11y-speak-polite' );
+		await expect( announcements ).toContainText( 'Loading preview' );
+		respond();
+		await expect( announcements ).toContainText(
+			'No published posts match this source.'
+		);
+		failing = true;
+		await page
+			.getByRole( 'checkbox', { name: 'Show publication dates' } )
+			.uncheck();
+		await expect( announcements ).toContainText( 'Preview unavailable.' );
+	} finally {
+		respond();
+	}
 } );

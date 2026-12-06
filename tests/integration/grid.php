@@ -66,6 +66,8 @@ defined( 'WP_CLI' ) && WP_CLI || exit;
 		}
 
 		$global_post_before = $GLOBALS['post'] ?? null;
+		$main_query_before  = $GLOBALS['wp_query'];
+		$main_posts_before  = $main_query_before->posts;
 		$html = $render( array( 'columns' => 999, 'showExcerpt' => true, 'headingLevel' => 4 ) );
 		$assert( str_contains( $html, 'is-columns-4' ), 'Columns were not bounded.' );
 		$assert( str_contains( $html, '<h4 ' ), 'Heading level was not rendered.' );
@@ -77,6 +79,34 @@ defined( 'WP_CLI' ) && WP_CLI || exit;
 		$assert( ! str_contains( $html, 'Restricted fixture' ) && ! str_contains( $html, 'Protected fixture' ), 'Restricted posts leaked into the public grid.' );
 		$assert( strpos( $html, 'Trail report' ) < strpos( $html, 'Field guide' ), 'Date tie was not sorted by descending post ID.' );
 		$assert( $global_post_before === ( $GLOBALS['post'] ?? null ), 'Rendering changed the global post.' );
+		$assert( $main_query_before === $GLOBALS['wp_query'] && $main_posts_before === $GLOBALS['wp_query']->posts, 'Rendering changed the main query.' );
+
+		$preview = new WP_REST_Request( 'GET', '/wp/v2/block-renderer/vz-blocks/dynamic-posts-grid' );
+		$preview->set_query_params(
+			array(
+				'context'    => 'edit',
+				'attributes' => array(
+					'postType'    => 'vz_grid_test',
+					'showExcerpt' => true,
+				),
+			)
+		);
+		$previous_user = get_current_user_id();
+
+		try {
+			wp_set_current_user( 0 );
+			$assert( 401 === rest_do_request( $preview )->get_status(), 'An anonymous request reached the authenticated renderer.' );
+			$admin_ids = get_users( array( 'role' => 'administrator', 'fields' => 'ID', 'number' => 1 ) );
+			$assert( ! empty( $admin_ids ), 'The disposable site has no administrator fixture.' );
+			wp_set_current_user( $admin_ids[0] );
+			$response     = rest_do_request( $preview );
+			$preview_html = $response->get_data()['rendered'] ?? '';
+			$assert( 200 === $response->get_status(), 'Authenticated Core preview failed for an eligible non-REST type.' );
+			$assert( str_contains( $preview_html, 'Trail report' ), 'Authenticated preview omitted a public post.' );
+			$assert( ! str_contains( $preview_html, 'Restricted fixture' ) && ! str_contains( $preview_html, 'Protected fixture' ), 'Authenticated preview exposed posts excluded on the frontend.' );
+		} finally {
+			wp_set_current_user( $previous_user );
+		}
 
 		$html = $render( array( 'orderBy' => 'title', 'order' => 'asc', 'postsPerPage' => 1, 'showDate' => false ) );
 		$assert( str_contains( $html, 'Field guide' ) && ! str_contains( $html, 'Trail report' ) && ! str_contains( $html, '<time ' ), 'Count, title sort, or date toggle failed.' );
@@ -96,7 +126,7 @@ defined( 'WP_CLI' ) && WP_CLI || exit;
 		wp_update_post( array( 'ID' => $first, 'post_status' => 'draft' ) );
 		$assert( ! str_contains( $render( array( 'orderBy' => 'title' ) ), 'Field guide' ), 'The grid did not refresh after unpublishing.' );
 		$assert( get_post( $second ) instanceof WP_Post, 'The fixture is missing.' );
-		WP_CLI::success( 'Registration, grid rendering, ordering, limits, public visibility, and invalid sources verified.' );
+		WP_CLI::success( 'Registration, grid rendering, ordering, limits, public visibility, authenticated REST preview, and invalid sources verified.' );
 	} finally {
 		foreach ( $entries as $id ) {
 			wp_delete_post( $id, true );

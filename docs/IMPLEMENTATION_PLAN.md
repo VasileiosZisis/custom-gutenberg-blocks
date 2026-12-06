@@ -101,14 +101,20 @@ release matrix on the Docker environment. [wp-env runtimes and commands](https:/
 | `npm run test:e2e` | `wp-scripts test-e2e` with Playwright configured for `tests/e2e/`, the test site's base URL, and an isolated WordPress instance. |
 | `npm run package` | Build production assets, stage the allowlisted plugin files, create the ZIP, and verify its contents. |
 
-The verification workflow runs lint, JS unit tests, PHP syntax checks,
-packaging, and separate WordPress integration and browser jobs for the floor
-and current stack. CI retains the ZIP, screenshots, and browser failure
-traces when available. Run broader release checks against the
+The verification workflow runs lint, JS unit tests, and a production build
+with PHP syntax checks. The WordPress matrix runs PHP and Chromium integration
+tests on the exact floor, the latest 6.8 patch, and the current stable branch.
+One row activates the pinned Twenty Twenty-One classic theme. Packaging runs
+after the quality job and all WordPress rows pass. CI retains the ZIP,
+browser screenshots, failure traces, and WordPress failure logs when
+available. Run broader release checks against the
 [test plan](TEST_PLAN.md). [WordPress scripts testing](https://developer.wordpress.org/block-editor/reference-guides/packages/packages-scripts/),
 [WordPress Coding Standards](https://github.com/WordPress/WordPress-Coding-Standards).
 
 ## Verification run
+
+The table below records the original implementation run. For results from the
+subsequent QA pass, see the [QA report](QA_REPORT.md).
 
 | Check | Observed result |
 | --- | --- |
@@ -131,9 +137,18 @@ Earlier WebKit runs flagged Core requests canceled while navigating away
 from the editor. The final tests reopen and view the content in separate
 tabs and continue to assert browser errors for each tab.
 
-Release QA still needs the remaining Core/PHP combinations, RTL checks,
-keyboard and screen-reader review, and third-party visibility-plugin checks
-for sites that need them.
+## QA follow-up
+
+The QA pass keeps the original block architecture and serialization contracts.
+It adds a version-pinned runtime matrix, regression coverage for keyboard
+interactions, block duplication, preview announcements, and anonymous query
+results, plus a separate install of the rebuilt ZIP. The [test plan](TEST_PLAN.md)
+defines release coverage and the [known limitations](KNOWN_LIMITATIONS.md)
+record remaining manual and site-specific checks.
+
+Disable automatic updates in disposable pinned environments so that runs use
+the requested WordPress patch version. Record the observed Core, PHP, theme,
+and browser versions in the QA handoff.
 
 ## Installable ZIP
 

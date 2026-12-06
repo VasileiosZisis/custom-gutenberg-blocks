@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 jobs:
-  build:
+  quality:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -26,12 +26,8 @@ jobs:
       - run: npm run lint
       - run: composer lint
       - run: npm run test:unit
-      - run: npm run package
+      - run: npm run build
       - run: find custom-gutenberg-blocks.php includes src build tests -name '*.php' -print0 | xargs -0 -n 1 php -l
-      - uses: actions/upload-artifact@v4
-        with:
-          name: installable-plugin
-          path: dist/*.zip
 
   wordpress:
     runs-on: ubuntu-latest
@@ -41,6 +37,15 @@ jobs:
         include:
           - wordpress: '6.8'
             php: '8.3'
+          - wordpress: '6.8.13'
+            php: '8.3'
+          - wordpress: '6.8.13'
+            php: '8.4'
+            classic_theme: true
+          - wordpress: '7.1.5'
+            php: '8.3'
+          - wordpress: '7.1.5'
+            php: '8.4'
           - wordpress: '7.1.5'
             php: '8.5'
     env:
@@ -58,8 +63,19 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run wp-env -- start --config=.wp-env.test.json
+      - name: Record WordPress and PHP versions
+        run: |
+          npm run wp-env -- run cli --config=.wp-env.test.json wp core version
+          npm run wp-env -- run cli --config=.wp-env.test.json php -v
+      - if: matrix.classic_theme
+        run: npm run wp-env -- run cli --config=.wp-env.test.json wp theme install twentytwentyone --version=2.9 --activate
       - run: npm run test:integration
       - run: npm run test:e2e
+      - name: Save WordPress logs on failure
+        if: failure()
+        run: |
+          mkdir -p test-results
+          npm run wp-env -- logs --config=.wp-env.test.json > test-results/wp-env.log 2>&1 || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -68,3 +84,20 @@ jobs:
           if-no-files-found: ignore
       - run: npm run wp-env -- stop --config=.wp-env.test.json
         if: always()
+
+  package:
+    needs: [quality, wordpress]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.18.0
+          cache: npm
+      - run: npm ci
+      - run: npm run package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installable-plugin
+          path: dist/*.zip
+          if-no-files-found: error

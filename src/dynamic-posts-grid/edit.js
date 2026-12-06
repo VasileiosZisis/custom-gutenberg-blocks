@@ -1,3 +1,4 @@
+import { speak } from '@wordpress/a11y';
 import { InspectorControls, useBlockProps } from '@wordpress/block-editor';
 import {
 	PanelBody,
@@ -13,11 +14,17 @@ import ServerSideRender from '@wordpress/server-side-render';
 import metadata from './block.json';
 
 function PreviewMessage( { children, isLoading = false } ) {
+	useEffect( () => {
+		// Core can briefly show the empty placeholder before starting a request.
+		const timer = setTimeout( () => speak( children ), 100 );
+		return () => clearTimeout( timer );
+	}, [ children ] );
+
 	return (
 		<Placeholder
 			label={ __( 'Dynamic Posts Grid', 'custom-gutenberg-blocks' ) }
 		>
-			<div className="vz-grid-preview__message" role="status">
+			<div className="vz-grid-preview__message">
 				{ isLoading && <Spinner /> }
 				{ children }
 			</div>

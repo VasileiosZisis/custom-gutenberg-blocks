@@ -5,6 +5,7 @@
   "port": 8889,
   "testsEnvironment": false,
   "config": {
+    "AUTOMATIC_UPDATER_DISABLED": true,
     "WP_DEBUG": true,
     "WP_DEBUG_LOG": true,
     "WP_DEBUG_DISPLAY": false,

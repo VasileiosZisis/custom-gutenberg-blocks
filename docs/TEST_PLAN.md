@@ -11,16 +11,20 @@ records the checks that ran during planning.
 
 | Environment | Coverage |
 | --- | --- |
-| Minimum branch, initially WordPress 6.8.13 | PHP 8.3 and 8.4 integration. Chromium editor and ZIP smoke on 8.3. |
-| Current branch, initially WordPress 7.1.5 | PHP 8.3, 8.4, and 8.5 integration. Chromium editor and ZIP smoke on 8.5. |
-| Exact declared WordPress floor, 6.8 initial release | Isolated activation, metadata registration, editor load, and grid preview on PHP 8.3. |
-| Theme and browser coverage on the current stack | One bundled block theme and one representative classic theme. Run keyboard and responsive smoke in current Chromium, Firefox, and Safari/WebKit. Record the browser or engine actually used. |
+| Minimum branch, initially WordPress 6.8.13 | PHP and Chromium integration on PHP 8.3 and 8.4. |
+| Current branch, initially WordPress 7.1.5 | PHP and Chromium integration on PHP 8.3, 8.4, and 8.5. ZIP smoke on a separate current stack before release. |
+| Exact declared WordPress floor, 6.8 initial release | PHP and Chromium integration and a separate ZIP installation on PHP 8.3. |
+| Theme and browser coverage | One bundled block theme and one representative classic theme. Run keyboard and responsive smoke in Chromium, Firefox, and Safari/WebKit. Record the browser or engine and stack used. |
 
 Review current stable versions before release and update matrix pins
 deliberately. Use the oldest supported PHP in the minimum smoke job. Advise
 users to run the latest patched versions of supported WordPress/PHP branches.
 Use only a disposable environment for historical exact-floor tests.
 [WordPress release archive](https://wordpress.org/download/releases/).
+
+The [QA report](QA_REPORT.md) records the current matrix by exact Core/PHP
+version and separates executed results from manual verification. Use
+`WP_BASE_URL` to target the disposable site in the browser suite.
 
 ## Fixtures
 
@@ -49,10 +53,10 @@ Keep fixture cleanup confined to disposable test instances.
 | Layer | Planned assertions |
 | --- | --- |
 | Lint and build | JS, SCSS, and PHP linters pass. Production build starts clean. Exactly three manifest entries match their source metadata and shipped asset paths. The dynamic template and dependency manifests exist. |
-| JavaScript unit | The shared URL function accepts the specified absolute HTTP(S), root-relative, and fragment forms and rejects empty, malformed, protocol-relative, and unsupported forms. Normalization is deterministic across repeated saves. |
+| JavaScript unit | Verify allowed and rejected link and media URL schemes, media fragment rejection, and deterministic normalization. |
 | PHP integration | WordPress registers all three blocks. A valid block works through `do_blocks()`. Verify source eligibility, stale slugs, defaults, booleans, enum fallback, and clamping for 1, 12, below/above bounds and malformed values. Assert the selected post type, ordering and tie-breaking, status/password limits, repeated grids, and unchanged global post. |
 | PHP markup | Check the semantic wrapper and list, valid heading levels, title fallback, links, localized dates, optional escaped excerpts, and images with usable responsive attributes. Assert an empty string for invalid sources and zero eligible results. Verify attribute and text escaping with benign punctuation and invalid URL fixtures. |
-| Editor E2E | Insert all three by name, edit controls, save, reopen, and check serialization and console errors. Verify actual frontend markup after navigation. Exercise Feature Card media and grid preview settings, reload, empty/error states, and stale preview responses. |
+| Editor E2E | Insert, duplicate, independently edit, save and reopen the blocks. Verify anonymous frontend output and refreshed grid results after publishing a matching source. Exercise keyboard link editing, image replacement and decorative alt, unavailable-source recovery, and loading/empty/error live-region messages. Run axe against the rendered blocks. |
 | Asset smoke | Verify shared styles apply in the editor canvas and frontend, editor-only controls load in the editor, and the plugin's editor JS and editor-only CSS aren’t loaded on the frontend. Verify all metadata file references resolve and dependencies load on the minimum WordPress release. |
 
 Run the planned commands below after implementation, with the separate
