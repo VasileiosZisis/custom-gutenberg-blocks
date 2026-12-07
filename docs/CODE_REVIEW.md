@@ -11,6 +11,9 @@
 
 ## Release assessment
 
+This assessment applies to the reviewed baseline. The
+[remediation follow-up](#remediation-follow-up) records subsequent fixes.
+
 **Ready after minor corrections.** Make the Dynamic Posts Grid editor preview
 noninteractive and cover its keyboard and pointer behavior before release. The
 review found one Medium issue and no Critical or High plugin runtime findings.
@@ -259,6 +262,14 @@ tracks the subsequent 0.1.0 remediation.
 | CI ZIP installation | Resolved in the workflow. The package job uses a separate wp-env config with an empty plugin list, installs its generated ZIP, then runs the PHP fixture and an editor/frontend smoke test before uploading that artifact. |
 | RTL and narrow layout | A reproducible RTL recipe now lives in the test plan. The reviewed implementation already had a committed 320 CSS pixel viewport and document-overflow assertion. That assertion remains in the browser suite. The workspace screenshot tooling is a deferred optional improvement. |
 | Radius Inspector coverage | The block-theme browser test now selects the native Radius tool, sets 24 px, and checks the style after reopening. The classic-theme row retains the separate serialized-radius check, since Twenty Twenty-One disables that native control. |
-| Development advisory scan | Partially remediated. The compatible Playground patch removed the reported `isomorphic-git` advisories. Remaining development-toolchain exposure is an accepted documented limitation. See the QA report for affected paths. |
+| Development advisory scan | Accepted documented limitation after a compatible Playground patch removed the reported `isomorphic-git` advisories. See the QA report for remaining development-toolchain paths. |
 
 The final verification evidence is recorded in [QA_REPORT.md](QA_REPORT.md).
+
+**Final assessment.** Ready for portfolio preparation and public release
+within the documented scope. All eight jobs passed for
+`85129118857f65ffa8599ed03a117bf870443c94`. The same CI ZIP passed both clean
+supported-stack installs, both complete browser suites and both activation
+lifecycle checks. The two below-minimum installations rejected activation.
+Physical screen-reader testing and site-specific access policies remain
+[documented limitations](KNOWN_LIMITATIONS.md).

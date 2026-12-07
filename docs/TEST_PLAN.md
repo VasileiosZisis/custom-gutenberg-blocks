@@ -177,7 +177,9 @@ CI checks the generated ZIP at the floor using `.wp-env.package.json`.
 Record the workflow run, inner ZIP SHA-256, and the separate upload and
 lifecycle outcome on both required stacks for the final candidate.
 
-1. Use the output of `npm run package`. Inspect the listing for the sole
+1. Download the `installable-plugin` artifact for the candidate commit and
+   extract the original inner ZIP. Use a local `npm run package` archive
+   for development checks. Inspect the release candidate for the sole
    top-level folder `custom-gutenberg-blocks/`, every expected runtime file,
    and absence of development files and dependency directories. Validate all
    metadata references against the files inside the ZIP.

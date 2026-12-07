@@ -206,3 +206,8 @@ mounts the ZIP and integration fixtures into a clean WordPress environment,
 installs the ZIP, and runs its focused browser and PHP checks before artifact
 upload. Final local and remote results belong in the
 [QA report](QA_REPORT.md).
+
+The verified release candidate is the inner ZIP from GitHub Actions run
+`47907378506`, artifact `16101040098`, for implementation commit
+`85129118857f65ffa8599ed03a117bf870443c94`. Its checksum, tested environments
+and activation results are in the [exact artifact record](QA_REPORT.md#exact-ci-artifact-verification).

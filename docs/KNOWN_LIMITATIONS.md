@@ -10,6 +10,11 @@ and its built-in block editor. Multisite, headless output, standalone
 Gutenberg, other theme combinations, and other Core/PHP versions require
 separate verification. [WordPress Core PHP matrix](https://make.wordpress.org/core/handbook/references/php-compatibility-and-wordpress-versions/).
 
+The final candidate's below-minimum checks confirmed normal Core activation
+rejection on WordPress 6.7.12 with PHP 8.3.37 and on WordPress 7.1.5 with
+PHP 8.2.36. These checks cover separate isolated activation attempts.
+[Remediation QA](QA_REPORT.md#below-minimum-activation).
+
 ## Accessibility
 
 The browser suite checks the rendered plugin blocks and several keyboard
