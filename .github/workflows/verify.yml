@@ -74,9 +74,10 @@ jobs:
       - run: npm run test:e2e
       - name: Save WordPress logs on failure
         if: failure()
+        timeout-minutes: 2
         run: |
           mkdir -p test-results
-          npm run wp-env -- logs --config=.wp-env.test.json > test-results/wp-env.log 2>&1 || true
+          npm run wp-env -- logs --no-watch --config=.wp-env.test.json > test-results/wp-env.log 2>&1 || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -148,15 +148,6 @@ test( 'native blocks insert, save, reopen, and render on the frontend', async ( 
 	await expect( previewTitle ).toHaveText( /\S/ );
 	await expect( preview.getByRole( 'link' ) ).toHaveCount( 0 );
 	await expect( preview.locator( '[href]' ) ).toHaveCount( 0 );
-	await previewTitle.click();
-	await page.keyboard.press( 'Tab' );
-	await expect( preview.locator( ':focus' ) ).toHaveCount( 0 );
-	const newTab = context
-		.waitForEvent( 'page', { timeout: 1000 } )
-		.catch( () => null );
-	await previewTitle.click( { button: 'middle' } );
-	expect( await newTab ).toBeNull();
-	await previewTitle.click();
 
 	const source = page.getByLabel( 'Content source' );
 	await page.evaluate( () => {
@@ -581,6 +572,7 @@ test( 'grid preview announces loading, empty, and error states through WordPress
 
 test( 'grid preview keeps the final settings when an earlier render is delayed', async ( {
 	page,
+	context,
 } ) => {
 	await login( page );
 	await openEditor( page, '/wp-admin/post-new.php' );
@@ -631,10 +623,23 @@ test( 'grid preview keeps the final settings when an earlier render is delayed',
 		releaseEarlier();
 		await page.unrouteAll( { behavior: 'wait' } );
 	}
-	await expect(
-		preview.getByRole( 'heading', { level: 5 } ).first()
-	).toBeVisible();
+	const heading = preview.getByRole( 'heading', { level: 5 } ).first();
+	await expect( heading ).toBeVisible();
 	await expect(
 		preview.locator( '.vz-posts-grid__heading:is(h3, h4)' )
 	).toHaveCount( 0 );
+
+	// Keep pointer checks on the unsaved fixture. Native middle-button
+	// behavior can change the editor selection on some platforms.
+	const title = heading.locator( 'span, a' ).first();
+	await title.click();
+	await page.keyboard.press( 'Tab' );
+	await expect( preview.locator( ':focus' ) ).toHaveCount( 0 );
+	const editorUrl = page.url();
+	const newTab = context
+		.waitForEvent( 'page', { timeout: 1000 } )
+		.catch( () => null );
+	await title.click( { button: 'middle' } );
+	expect( await newTab ).toBeNull();
+	await expect( page ).toHaveURL( editorUrl );
 } );
