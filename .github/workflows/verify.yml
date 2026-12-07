@@ -51,6 +51,7 @@ jobs:
     env:
       PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
       WP_BASE_URL: http://localhost:8889
+      WP_CLASSIC_THEME: ${{ matrix.classic_theme == true }}
       WP_ENV_CORE: https://wordpress.org/wordpress-${{ matrix.wordpress }}.zip
       WP_ENV_PHP_VERSION: ${{ matrix.php }}
     steps:
@@ -88,6 +89,9 @@ jobs:
   package:
     needs: [quality, wordpress]
     runs-on: ubuntu-latest
+    env:
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      WP_BASE_URL: http://localhost:8889
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -96,8 +100,24 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run package
+      - run: npx playwright install --with-deps chromium
+      - run: npm run wp-env -- start --config=.wp-env.package.json
+      - name: Install and verify the packaged plugin
+        run: |
+          version=$(node -p 'require("./package.json").version')
+          npm run wp-env -- run cli --config=.wp-env.package.json wp plugin install "/var/www/html/release-artifact/custom-gutenberg-blocks-${version}.zip" --activate
+          npm run wp-env -- run cli --config=.wp-env.package.json wp eval-file /var/www/html/release-tests/grid.php
+          npm run test:e2e -- --grep 'native blocks insert, save, reopen, and render on the frontend'
       - uses: actions/upload-artifact@v4
         with:
           name: installable-plugin
           path: dist/*.zip
           if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: package-smoke-results
+          path: test-results/
+          if-no-files-found: ignore
+      - run: npm run wp-env -- stop --config=.wp-env.package.json
+        if: always()

@@ -64,6 +64,51 @@ async function login( page ) {
 	await expect( page ).toHaveURL( /\/wp-admin\// );
 }
 
+async function exerciseLinkPicker( page, label, href ) {
+	const linkText = page.getByRole( 'textbox', { name: 'Link text' } );
+	const setDestination = page.getByRole( 'button', {
+		name: 'Set destination',
+	} );
+	const editDestination = page.getByRole( 'button', {
+		name: 'Edit destination',
+	} );
+	const destination = page.getByPlaceholder( 'Search or type URL' );
+	await linkText.fill( label );
+	await page.keyboard.press( 'Tab' );
+	await expect( setDestination ).toBeFocused();
+	await page.keyboard.press( 'Enter' );
+	await expect( destination ).toBeFocused();
+	await page.keyboard.press( 'Escape' );
+	await expect( destination ).toBeHidden();
+	await expect( setDestination ).toBeFocused();
+
+	await page.keyboard.press( 'Enter' );
+	await destination.fill( 'mailto:fixture@example.test' );
+	await destination.press( 'Enter' );
+	await expect(
+		page.getByText(
+			'Enter a valid web address, site path, or section link.'
+		)
+	).toBeVisible();
+	await expect( setDestination ).toBeFocused();
+
+	await page.keyboard.press( 'Enter' );
+	await destination.fill( href );
+	await destination.press( 'Enter' );
+	await expect( editDestination ).toBeFocused();
+	await page.keyboard.press( 'Enter' );
+	await page.getByRole( 'button', { name: 'Remove link' } ).press( 'Enter' );
+	await expect( setDestination ).toBeFocused();
+	await expect( page.locator( '.vz-blocks-link-destination' ) ).toHaveCount(
+		0
+	);
+
+	await page.keyboard.press( 'Enter' );
+	await destination.fill( href );
+	await destination.press( 'Enter' );
+	await expect( editDestination ).toBeFocused();
+}
+
 test( 'native blocks insert, save, reopen, and render on the frontend', async ( {
 	page,
 	context,
@@ -97,9 +142,21 @@ test( 'native blocks insert, save, reopen, and render on the frontend', async ( 
 		);
 
 	await insertBlock( page, 'Dynamic Posts Grid' );
-	await expect(
-		editor.locator( '.vz-posts-grid__item' ).first()
-	).toBeVisible();
+	const preview = editor.locator( '.vz-grid-preview' );
+	const previewTitle = preview.getByRole( 'heading', { level: 3 } ).first();
+	await expect( preview.getByRole( 'list' ) ).toBeVisible();
+	await expect( previewTitle ).toHaveText( /\S/ );
+	await expect( preview.getByRole( 'link' ) ).toHaveCount( 0 );
+	await expect( preview.locator( '[href]' ) ).toHaveCount( 0 );
+	await previewTitle.click();
+	await page.keyboard.press( 'Tab' );
+	await expect( preview.locator( ':focus' ) ).toHaveCount( 0 );
+	const newTab = context
+		.waitForEvent( 'page', { timeout: 1000 } )
+		.catch( () => null );
+	await previewTitle.click( { button: 'middle' } );
+	expect( await newTab ).toBeNull();
+	await previewTitle.click();
 
 	const source = page.getByLabel( 'Content source' );
 	await page.evaluate( () => {
@@ -277,7 +334,7 @@ test( 'native blocks insert, save, reopen, and render on the frontend', async ( 
 		exact: true,
 	} );
 	await expect( newSource ).toHaveCount( 0 );
-	await page.evaluate(
+	const publishedSource = await page.evaluate(
 		( postTitle ) =>
 			window.wp.apiFetch( {
 				path: '/wp/v2/posts',
@@ -288,6 +345,19 @@ test( 'native blocks insert, save, reopen, and render on the frontend', async ( 
 	);
 	await frontend.reload();
 	await expect( newSource ).toHaveCount( 2 );
+	await expect( newSource.first() ).toHaveAttribute(
+		'href',
+		publishedSource.link
+	);
+	await expect( newSource.last() ).toHaveAttribute(
+		'href',
+		publishedSource.link
+	);
+	await newSource.first().focus();
+	await expect( newSource.first() ).toBeFocused();
+	expect(
+		await newSource.first().evaluate( ( link ) => link.tabIndex )
+	).toBe( 0 );
 
 	await frontend.setViewportSize( { width: 320, height: 900 } );
 	await expect(
@@ -307,6 +377,16 @@ test( 'native blocks insert, save, reopen, and render on the frontend', async ( 
 test( 'native link and Media Library controls retain their values', async ( {
 	page,
 } ) => {
+	const aliasWarnings = [];
+	page.on( 'console', ( message ) => {
+		if (
+			message
+				.text()
+				.includes( 'wp.blockEditor.__experimentalLinkControl' )
+		) {
+			aliasWarnings.push( message.text() );
+		}
+	} );
 	await login( page );
 	await openEditor( page, '/wp-admin/post-new.php' );
 	const [ media, replacement ] = await page.evaluate( async () => {
@@ -332,29 +412,10 @@ test( 'native link and Media Library controls retain their values', async ( {
 	await insertBlock( page, 'Call to Action' );
 	const editor = await editorCanvas( page );
 	await editor.locator( '.vz-cta__heading' ).fill( 'Sample call to action' );
-	await page
-		.getByRole( 'textbox', { name: 'Link text' } )
-		.fill( 'Read the guide' );
-	const setDestination = page.getByRole( 'button', {
-		name: 'Set destination',
-	} );
-	await page.keyboard.press( 'Tab' );
-	await expect( setDestination ).toBeFocused();
-	await page.keyboard.press( 'Enter' );
-	const destination = page.getByPlaceholder( 'Search or type URL' );
-	await expect( destination ).toBeFocused();
-	await page.keyboard.press( 'Escape' );
-	await expect( destination ).toBeHidden();
-	await expect( setDestination ).toBeFocused();
-	await page.keyboard.press( 'Enter' );
-	await destination.fill( '#overview' );
-	await destination.press( 'Enter' );
+	await exerciseLinkPicker( page, 'Read the guide', '#overview' );
 	await expect( editor.locator( '.vz-cta__link' ) ).toHaveText(
 		'Read the guide'
 	);
-	await expect(
-		page.getByRole( 'button', { name: 'Edit destination' } )
-	).toBeFocused();
 
 	await insertBlock( page, 'Feature Card' );
 	await editor
@@ -398,6 +459,26 @@ test( 'native link and Media Library controls retain their values', async ( {
 		'alt',
 		''
 	);
+	await exerciseLinkPicker( page, 'Read the feature', '#feature' );
+	// Twenty Twenty-One leaves the native border-radius controls disabled.
+	const testRadiusControl = process.env.WP_CLASSIC_THEME !== 'true';
+	if ( testRadiusControl ) {
+		await page.getByRole( 'tab', { name: 'Styles', exact: true } ).click();
+		await page.getByRole( 'button', { name: 'Border options' } ).click();
+		const borderMenu = page.getByRole( 'menu', { name: 'Border options' } );
+		await borderMenu
+			.getByRole( 'menuitemcheckbox', { name: 'Show Radius' } )
+			.click();
+		await page.keyboard.press( 'Escape' );
+		const radius = page.getByRole( 'spinbutton', {
+			name: 'Border radius',
+		} );
+		await radius.fill( '24' );
+		await radius.press( 'Tab' );
+		await expect(
+			editor.locator( '.wp-block-vz-blocks-feature-card' )
+		).toHaveCSS( 'border-top-left-radius', '24px' );
+	}
 
 	const id = await page.evaluate( async () => {
 		const { data } = window.wp;
@@ -412,6 +493,23 @@ test( 'native link and Media Library controls retain their values', async ( {
 	await expect( reopened.locator( '.vz-cta__link' ) ).toHaveText(
 		'Read the guide'
 	);
+	await expect( reopened.locator( '.vz-feature-card__link' ) ).toHaveText(
+		'Read the feature'
+	);
+	if ( testRadiusControl ) {
+		await expect(
+			reopened.locator( '.wp-block-vz-blocks-feature-card' )
+		).toHaveCSS( 'border-top-left-radius', '24px' );
+	}
+	expect(
+		await page.evaluate( () =>
+			window.wp.data
+				.select( 'core/block-editor' )
+				.getBlocks()
+				.map( ( block ) => block.attributes.linkUrl )
+		)
+	).toEqual( [ '#overview', '#feature' ] );
+	expect( aliasWarnings ).toEqual( [] );
 	await expect(
 		reopened.locator( '.vz-feature-card__image' )
 	).toHaveAttribute( 'src', replacement.source_url );
@@ -479,4 +577,64 @@ test( 'grid preview announces loading, empty, and error states through WordPress
 	} finally {
 		respond();
 	}
+} );
+
+test( 'grid preview keeps the final settings when an earlier render is delayed', async ( {
+	page,
+} ) => {
+	await login( page );
+	await openEditor( page, '/wp-admin/post-new.php' );
+	await insertBlock( page, 'Dynamic Posts Grid' );
+	const editor = await editorCanvas( page );
+	const preview = editor.locator( '.vz-grid-preview' );
+	await expect(
+		preview.getByRole( 'heading', { level: 3 } ).first()
+	).toBeVisible();
+
+	const renderer = ( url ) =>
+		( url.searchParams.get( 'rest_route' ) || url.pathname ).includes(
+			'/block-renderer/vz-blocks/dynamic-posts-grid'
+		);
+	let releaseEarlier;
+	const earlier = new Promise( ( resolve ) => {
+		releaseEarlier = resolve;
+	} );
+	await page.route(
+		( url ) =>
+			renderer( url ) &&
+			url.searchParams.get( 'attributes[headingLevel]' ) === '4',
+		async ( route ) => {
+			const response = await route.fetch();
+			await earlier;
+			await route.fulfill( { response } );
+		}
+	);
+	const wasRequested = page.waitForRequest(
+		( request ) => {
+			const url = new URL( request.url() );
+			return (
+				renderer( url ) &&
+				url.searchParams.get( 'attributes[headingLevel]' ) === '4'
+			);
+		},
+		{ timeout: 10_000 }
+	);
+	const level = page.getByLabel( 'Card heading level' );
+	try {
+		await level.selectOption( '4' );
+		await wasRequested;
+		await level.selectOption( '5' );
+		await expect(
+			preview.getByRole( 'heading', { level: 5 } ).first()
+		).toBeVisible();
+	} finally {
+		releaseEarlier();
+		await page.unrouteAll( { behavior: 'wait' } );
+	}
+	await expect(
+		preview.getByRole( 'heading', { level: 5 } ).first()
+	).toBeVisible();
+	await expect(
+		preview.locator( '.vz-posts-grid__heading:is(h3, h4)' )
+	).toHaveCount( 0 );
 } );

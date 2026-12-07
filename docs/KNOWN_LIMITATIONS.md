@@ -40,3 +40,10 @@ used the workspace-local system-resolver fallback described in the
 [implementation handoff](IMPLEMENTATION_PLAN.md#verification-run). The release
 ZIP requires only WordPress and PHP. Local tooling, test fixtures, and captures
 stay outside it.
+
+The npm advisory scan applies to the locked tools used to build and test
+the plugin. The shipped ZIP relies on WordPress-provided runtime packages and
+contains neither the npm nor Composer dependency tree. Limit development
+servers and debugger interfaces to trusted local use and avoid running the
+toolchain on untrusted sources. See the [remediation QA record](QA_REPORT.md#release-remediation)
+for affected paths and update considerations.

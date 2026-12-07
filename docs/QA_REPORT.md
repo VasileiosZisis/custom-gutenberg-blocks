@@ -154,3 +154,29 @@ announcements and a complete assistive-technology walkthrough.
 installation on the current stack, activation below the declared minimums,
 and a fresh source checkout with missing build assets. See the [limitations](KNOWN_LIMITATIONS.md)
 for theme, locale, and membership-plugin boundaries.
+
+## Release remediation
+
+This follow-up covers the corrected 0.1.0 implementation separately from the
+historical QA above. The implementation and per-finding status are described
+in the [review follow-up](CODE_REVIEW.md#remediation-follow-up).
+
+### Development dependency advisories
+
+The targeted `npm update @wp-playground/cli --package-lock-only --ignore-scripts`
+resolved Playground 3.1.68 and moved its `isomorphic-git` dependency from
+1.37.6 to 1.44.19. The reported `isomorphic-git` ranges are excluded. The scan
+moved from 22 affected entries to 19 (5 high, 11 moderate and 3 low).
+`composer audit --locked --format=summary` reported no locked advisories.
+
+| Affected path | Remaining development exposure |
+| --- | --- |
+| `@wordpress/env → @wp-playground/cli → @php-wasm/node / @php-wasm/xdebug-bridge → ws@8.21.0` | Both upstream packages pin the affected WebSocket version. Keep Playground and debugger services local. Use the existing Docker workflow to verify releases. |
+| `@wordpress/env → @wp-playground/cli / @wp-playground/tools` and their `express`, `qs`, `rimraf`, `glob` and `minimatch` dependencies | Remaining findings affect development server or filesystem tooling. Restrict CI to isolated runners with read-only repository permissions for verification. Run the tooling against trusted sources. |
+| `@wordpress/scripts → markdownlint-cli / markdownlint` and tooling paths for `js-yaml`, `minimatch`, `smol-toml`, `katex`, `micromark-extension-math` and `npm-packlist` | These operate during development or CI. Evaluate upstream patch releases as they become available. |
+
+`@wordpress/env` 12.3.0 and `@wordpress/scripts` 37.3.0 remain the newest
+available versions in their respective major lines at verification time.
+Avoid a forced major downgrade. Retest the Docker workflow and exact WordPress
+floor when adopting patches to the affected graph. The packaged plugin does
+not include these tools.

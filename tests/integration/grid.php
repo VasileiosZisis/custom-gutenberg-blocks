@@ -84,8 +84,9 @@ defined( 'WP_CLI' ) && WP_CLI || exit;
 		$preview = new WP_REST_Request( 'GET', '/wp/v2/block-renderer/vz-blocks/dynamic-posts-grid' );
 		$preview->set_query_params(
 			array(
-				'context'    => 'edit',
-				'attributes' => array(
+				'context'                => 'edit',
+				'vz_grid_editor_preview' => '1',
+				'attributes'             => array(
 					'postType'    => 'vz_grid_test',
 					'showExcerpt' => true,
 				),
@@ -96,14 +97,36 @@ defined( 'WP_CLI' ) && WP_CLI || exit;
 		try {
 			wp_set_current_user( 0 );
 			$assert( 401 === rest_do_request( $preview )->get_status(), 'An anonymous request reached the authenticated renderer.' );
+			$host = $add(
+				array(
+					'post_type'    => 'post',
+					'post_title'   => 'Public grid REST fixture',
+					'post_content' => '<!-- wp:vz-blocks/dynamic-posts-grid {"postType":"vz_grid_test"} /-->',
+				)
+			);
+			$public = new WP_REST_Request( 'GET', '/wp/v2/posts/' . $host );
+			$public->set_query_params( array( 'vz_grid_editor_preview' => '1' ) );
+			$public_response = rest_do_request( $public );
+			$public_html     = $public_response->get_data()['content']['rendered'] ?? '';
+			$assert( 200 === $public_response->get_status() && str_contains( $public_html, '<a href="' . esc_url( get_permalink( $second ) ) . '">Trail report</a>' ), 'Public REST post content lost its real grid links.' );
+
 			$admin_ids = get_users( array( 'role' => 'administrator', 'fields' => 'ID', 'number' => 1 ) );
 			$assert( ! empty( $admin_ids ), 'The disposable site has no administrator fixture.' );
 			wp_set_current_user( $admin_ids[0] );
 			$response     = rest_do_request( $preview );
 			$preview_html = $response->get_data()['rendered'] ?? '';
 			$assert( 200 === $response->get_status(), 'Authenticated Core preview failed for an eligible non-REST type.' );
-			$assert( str_contains( $preview_html, 'Trail report' ), 'Authenticated preview omitted a public post.' );
+			$assert( str_contains( $preview_html, '<span class="vz-posts-grid__preview-title">Trail report</span>' ), 'Editor preview omitted a readable post title.' );
+			$assert( str_contains( $preview_html, '<ul ' ) && str_contains( $preview_html, '<h3 ' ), 'Editor preview lost list or heading semantics.' );
+			$assert( ! str_contains( $preview_html, '<a ' ) && ! str_contains( $preview_html, 'href=' ), 'Editor preview exposed a post link.' );
 			$assert( ! str_contains( $preview_html, 'Restricted fixture' ) && ! str_contains( $preview_html, 'Protected fixture' ), 'Authenticated preview exposed posts excluded on the frontend.' );
+
+			$params = $preview->get_query_params();
+			unset( $params['vz_grid_editor_preview'] );
+			$preview->set_query_params( $params );
+			$other_render = rest_do_request( $preview )->get_data()['rendered'] ?? '';
+			$assert( str_contains( $other_render, '<a href="' . esc_url( get_permalink( $second ) ) . '">Trail report</a>' ), 'Core renders without the editor opt-in lost their links.' );
+			$assert( str_contains( $render(), '<a href="' . esc_url( get_permalink( $second ) ) . '">Trail report</a>' ), 'Preview context leaked into subsequent public rendering.' );
 		} finally {
 			wp_set_current_user( $previous_user );
 		}

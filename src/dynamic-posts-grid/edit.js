@@ -13,6 +13,8 @@ import { __, sprintf } from '@wordpress/i18n';
 import ServerSideRender from '@wordpress/server-side-render';
 import metadata from './block.json';
 
+const PREVIEW_QUERY_ARGS = { vz_grid_editor_preview: '1' };
+
 function PreviewMessage( { children, isLoading = false } ) {
 	useEffect( () => {
 		// Core can briefly show the empty placeholder before starting a request.
@@ -272,19 +274,13 @@ export default function Edit( { attributes, setAttributes } ) {
 			</InspectorControls>
 			<div { ...blockProps }>
 				{ isAvailable ? (
-					<div
-						className="vz-grid-preview"
-						onClickCapture={ ( event ) => {
-							if ( event.target.closest( 'a' ) ) {
-								event.preventDefault();
-							}
-						} }
-					>
+					<div className="vz-grid-preview">
 						{ settingsKey === previewKey ? (
 							<ServerSideRender
 								key={ previewKey }
 								block={ metadata.name }
 								attributes={ JSON.parse( previewKey ) }
+								urlQueryArgs={ PREVIEW_QUERY_ARGS }
 								EmptyResponsePlaceholder={ EmptyPreview }
 								LoadingResponsePlaceholder={ LoadingPreview }
 								ErrorResponsePlaceholder={ ErrorPreview }

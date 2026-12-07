@@ -109,6 +109,10 @@ Record any skipped coverage alongside executed checks.
   and ensure the anchor has a usable accessible name.
 - Set a native background and border radius with a feature accent selected.
   Verify all appearance settings persist and the accent stays independent.
+  The block-theme browser run also sets radius through the native Inspector
+  and verifies it after reopening. Twenty Twenty-One disables that control.
+  Use `WP_CLASSIC_THEME=true` on that fixture to retain the separate
+  serialization assertion and the rest of the browser coverage.
 
 ### Dynamic Posts Grid
 
@@ -127,6 +131,14 @@ Record any skipped coverage alongside executed checks.
   Change query settings rapidly and confirm the last selection wins. Use a
   permitted author editing their own post, and check that a user without
   edit permission cannot obtain an editor preview through the Core endpoint.
+- For a populated preview, assert that the list and its post headings are
+  readable, no preview titles have a link role or href, and keyboard and
+  middle-click interactions leave the editor available. On the public page,
+  assert a named, focusable link points to the specific published fixture.
+  Leave an earlier renderer response in flight while selecting a new heading
+  level and verify the final level still renders when the earlier request
+  finishes. Verify ordinary rendering through the REST posts endpoint and
+  unmarked Core renderer calls retain public links.
 
 ## Manual accessibility and layout
 
@@ -143,7 +155,27 @@ Record any skipped coverage alongside executed checks.
   PHP, JS, and metadata strings load through WordPress. Distinguish translated
   UI from editor-authored content.
 
+### Reproducible RTL check
+
+1. Use a disposable site with the release candidate, a bundled block theme,
+   at least two published posts, and a page with a CTA, an image-first Feature
+   Card set to **Beside text**, and a three-column grid.
+2. Run `wp language core install ar --activate` in that site. Reload the
+   public page in a new browser session and verify its `html[dir="rtl"]`.
+3. Use a viewport wide enough for the Feature Card and grid containers.
+   Verify the Feature Card's image and the grid's first item start on the
+   right while the DOM order remains unchanged. Check the three shared RTL
+   stylesheet handles or their inline style contents in DevTools.
+4. Set the viewport to 320 CSS pixels. Verify the layout stacks, the grid
+   displays one column, and `document.documentElement.scrollWidth` is no
+   greater than `document.documentElement.clientWidth`. Switch the disposable
+   site back to its original locale when finished.
+
 ## Release smoke test
+
+CI checks the generated ZIP at the floor using `.wp-env.package.json`.
+Record the workflow run, inner ZIP SHA-256, and the separate upload and
+lifecycle outcome on both required stacks for the final candidate.
 
 1. Use the output of `npm run package`. Inspect the listing for the sole
    top-level folder `custom-gutenberg-blocks/`, every expected runtime file,

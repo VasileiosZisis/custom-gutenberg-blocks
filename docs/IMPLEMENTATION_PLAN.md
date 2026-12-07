@@ -187,3 +187,22 @@ and browser versions in the QA handoff.
 | Many grids add database or rendering work | Bound each query, skip pagination counts, and measure repeated grids before adding caching. Site-wide page caches can delay content refresh. |
 | Static image URL becomes stale after media edits | Preserve the saved image data and support easy replacement. Document the expected update workflow. |
 | Release omits runtime files or advertises unsupported versions | Validate archive contents and install the actual ZIP. Record the measured WordPress/PHP matrix in release notes. |
+
+## Release remediation
+
+The Core `ServerSideRender` component passes a private editor opt-in through
+`urlQueryArgs`. The plugin checks the exact Core block-renderer route, edit
+context and opt-in during `rest_dispatch_request`, after Core's normal
+permission check. It calls the matched handler with a temporary
+`render_block_context` filter for this block, then removes the filter even if
+rendering throws. The PHP template uses that block context for noninteractive
+title markup with the same list, heading and styling. REST post content and
+unmarked Core renderer calls use the public markup. The opt-in is transient
+and never becomes a stored block attribute.
+
+The shared picker now imports Core's stable `LinkControl`. Native border
+radius support and the static serializers are retained. The package job
+mounts the ZIP and integration fixtures into a clean WordPress environment,
+installs the ZIP, and runs its focused browser and PHP checks before artifact
+upload. Final local and remote results belong in the
+[QA report](QA_REPORT.md).

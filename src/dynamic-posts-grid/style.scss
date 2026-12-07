@@ -46,10 +46,15 @@
 		line-height: 1.25;
 	}
 
-	.vz-posts-grid__heading a {
+	.vz-posts-grid__heading a,
+	.vz-posts-grid__preview-title {
 		color: inherit;
 		text-decoration-thickness: 1px;
 		text-underline-offset: 0.18em;
+	}
+
+	.vz-posts-grid__preview-title {
+		text-decoration-line: underline;
 	}
 
 	.vz-posts-grid__heading a:hover {
