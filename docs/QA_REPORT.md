@@ -146,6 +146,9 @@ Its SHA-256 is
 | `dist/screenshots/mobile.png` | Field Guide frontend at a 320 CSS px viewport. |
 | `dist/screenshots/rtl.png` | Separate Arabic fixture in the WordPress frontend. |
 
+The [portfolio screenshots](SCREENSHOT_GUIDE.md) document which original
+captures were retained and how the public-facing views were prepared.
+
 ## Review readiness
 
 Ready for independent code review. **Requires Manual Verification** applies to spoken

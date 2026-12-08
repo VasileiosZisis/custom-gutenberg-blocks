@@ -41,8 +41,8 @@ QA and pending work separately below.
 
 ### Medium · Grid preview exposes active link affordances
 
-- **Location.** [edit.js:273–291](../src/dynamic-posts-grid/edit.js#L273-L291)
-  and [render.php:61–66](../src/dynamic-posts-grid/render.php#L61-L66).
+- **Location.** [edit.js:273–291](https://github.com/VasileiosZisis/custom-gutenberg-blocks/blob/50b8ae703676cb2ccfb9dbe350a778aa4d43fec2/src/dynamic-posts-grid/edit.js#L273-L291)
+  and [render.php:61–66](https://github.com/VasileiosZisis/custom-gutenberg-blocks/blob/50b8ae703676cb2ccfb9dbe350a778aa4d43fec2/src/dynamic-posts-grid/render.php#L61-L66).
 - **Evidence.** The server emits anchors with real permalinks. The editor
   wrapper cancels captured `click` events. Chromium exposed three link roles,
   allowed a preview link to receive focus, and opened its permalink in a new
@@ -64,7 +64,7 @@ QA and pending work separately below.
 
 ### Low · Shared link picker calls a deprecated Core alias
 
-- **Location.** [action-link-controls.js:1–3](../src/shared/action-link-controls.js#L1-L3).
+- **Location.** [action-link-controls.js:1–3](https://github.com/VasileiosZisis/custom-gutenberg-blocks/blob/50b8ae703676cb2ccfb9dbe350a778aa4d43fec2/src/shared/action-link-controls.js#L1-L3).
 - **Evidence.** The bundled 6.8 `wp-includes/js/dist/block-editor.js` exports
   both names. `DeprecatedExperimentalLinkControl` reports a deprecation since
   6.8, points to `wp.blockEditor.LinkControl`, and delegates to that component.
@@ -82,9 +82,9 @@ QA and pending work separately below.
 
 ### Low · CI uploads a ZIP after testing the mounted checkout
 
-- **Location.** [.wp-env.test.json:2–6](../.wp-env.test.json#L2-L6),
-  [verify.yml:62–73](../.github/workflows/verify.yml#L62-L73) and
-  [verify.yml:88–103](../.github/workflows/verify.yml#L88-L103).
+- **Location.** [.wp-env.test.json:2–6](https://github.com/VasileiosZisis/custom-gutenberg-blocks/blob/50b8ae703676cb2ccfb9dbe350a778aa4d43fec2/.wp-env.test.json#L2-L6),
+  [verify.yml:62–73](https://github.com/VasileiosZisis/custom-gutenberg-blocks/blob/50b8ae703676cb2ccfb9dbe350a778aa4d43fec2/.github/workflows/verify.yml#L62-L73) and
+  [verify.yml:88–103](https://github.com/VasileiosZisis/custom-gutenberg-blocks/blob/50b8ae703676cb2ccfb9dbe350a778aa4d43fec2/.github/workflows/verify.yml#L88-L103).
 - **Evidence.** The compatibility jobs load the repository as a plugin.
   Packaging rebuilds in a separate job, then uploads the ZIP. Archive checks
   validate file names, metadata and presence of required assets. The workflow
@@ -103,8 +103,8 @@ QA and pending work separately below.
 
 ### Informational · RTL coverage depends on a local fixture
 
-- **Location.** [QA_REPORT.md:75–85](QA_REPORT.md#L75-L85) and
-  [blocks.spec.js:279–303](../tests/e2e/blocks.spec.js#L279-L303).
+- **Location.** [QA_REPORT.md:75–85](https://github.com/VasileiosZisis/custom-gutenberg-blocks/blob/50b8ae703676cb2ccfb9dbe350a778aa4d43fec2/docs/QA_REPORT.md#L75-L85) and
+  [blocks.spec.js:279–303](https://github.com/VasileiosZisis/custom-gutenberg-blocks/blob/50b8ae703676cb2ccfb9dbe350a778aa4d43fec2/tests/e2e/blocks.spec.js#L279-L303).
 - **Evidence.** The committed browser test asserts one grid column at its
   narrow viewport. The 320px document-width check, Arabic frontend direction,
   order of the start-position image and grid items, and RTL stylesheet loading
@@ -122,10 +122,10 @@ QA and pending work separately below.
 
 ### Informational · Advisory scan flags development dependencies
 
-- **Location.** [package.json:24–38](../package.json#L24-L38),
-  [package-lock.json:16200](../package-lock.json#L16200),
-  [package-lock.json:25793](../package-lock.json#L25793), and
-  [package.mjs:24–32](../scripts/package.mjs#L24-L32).
+- **Location.** [package.json:24–38](https://github.com/VasileiosZisis/custom-gutenberg-blocks/blob/50b8ae703676cb2ccfb9dbe350a778aa4d43fec2/package.json#L24-L38),
+  [package-lock.json:16200](https://github.com/VasileiosZisis/custom-gutenberg-blocks/blob/50b8ae703676cb2ccfb9dbe350a778aa4d43fec2/package-lock.json#L16200),
+  [package-lock.json:25793](https://github.com/VasileiosZisis/custom-gutenberg-blocks/blob/50b8ae703676cb2ccfb9dbe350a778aa4d43fec2/package-lock.json#L25793), and
+  [package.mjs:24–32](https://github.com/VasileiosZisis/custom-gutenberg-blocks/blob/50b8ae703676cb2ccfb9dbe350a778aa4d43fec2/scripts/package.mjs#L24-L32).
 - **Evidence.** npm reported 22 affected development dependency entries
   (6 high, 13 moderate, 3 low). The high entries are transitive through
   `@wordpress/env` and include `ws` and `isomorphic-git`. npm's suggested
