@@ -46,10 +46,15 @@
 		line-height: 1.25;
 	}
 
-	.vz-posts-grid__heading a {
+	.vz-posts-grid__heading a,
+	.vz-posts-grid__preview-title {
 		color: inherit;
 		text-decoration-thickness: 1px;
 		text-underline-offset: 0.18em;
+	}
+
+	.vz-posts-grid__preview-title {
+		text-decoration-line: underline;
 	}
 
 	.vz-posts-grid__heading a:hover {
@@ -69,7 +74,8 @@
 
 	.vz-posts-grid__excerpt {
 		margin: 0;
-		line-height: 1.55;
+		font-size: 1.0625rem;
+		line-height: 1.5;
 	}
 
 	@container (min-width: 24rem) {

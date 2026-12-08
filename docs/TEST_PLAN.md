@@ -11,16 +11,20 @@ records the checks that ran during planning.
 
 | Environment | Coverage |
 | --- | --- |
-| Minimum branch, initially WordPress 6.8.13 | PHP 8.3 and 8.4 integration. Chromium editor and ZIP smoke on 8.3. |
-| Current branch, initially WordPress 7.1.5 | PHP 8.3, 8.4, and 8.5 integration. Chromium editor and ZIP smoke on 8.5. |
-| Exact declared WordPress floor, 6.8 initial release | Isolated activation, metadata registration, editor load, and grid preview on PHP 8.3. |
-| Theme and browser coverage on the current stack | One bundled block theme and one representative classic theme. Run keyboard and responsive smoke in current Chromium, Firefox, and Safari/WebKit. Record the browser or engine actually used. |
+| Minimum branch, initially WordPress 6.8.13 | PHP and Chromium integration on PHP 8.3 and 8.4. |
+| Current branch, initially WordPress 7.1.5 | PHP and Chromium integration on PHP 8.3, 8.4, and 8.5. ZIP smoke on a separate current stack before release. |
+| Exact declared WordPress floor, 6.8 initial release | PHP and Chromium integration and a separate ZIP installation on PHP 8.3. |
+| Theme and browser coverage | One bundled block theme and one representative classic theme. Run keyboard and responsive smoke in Chromium, Firefox, and Safari/WebKit. Record the browser or engine and stack used. |
 
 Review current stable versions before release and update matrix pins
 deliberately. Use the oldest supported PHP in the minimum smoke job. Advise
 users to run the latest patched versions of supported WordPress/PHP branches.
 Use only a disposable environment for historical exact-floor tests.
 [WordPress release archive](https://wordpress.org/download/releases/).
+
+The [QA report](QA_REPORT.md) records the current matrix by exact Core/PHP
+version and separates executed results from manual verification. Use
+`WP_BASE_URL` to target the disposable site in the browser suite.
 
 ## Fixtures
 
@@ -49,10 +53,10 @@ Keep fixture cleanup confined to disposable test instances.
 | Layer | Planned assertions |
 | --- | --- |
 | Lint and build | JS, SCSS, and PHP linters pass. Production build starts clean. Exactly three manifest entries match their source metadata and shipped asset paths. The dynamic template and dependency manifests exist. |
-| JavaScript unit | The shared URL function accepts the specified absolute HTTP(S), root-relative, and fragment forms and rejects empty, malformed, protocol-relative, and unsupported forms. Normalization is deterministic across repeated saves. |
+| JavaScript unit | Verify allowed and rejected link and media URL schemes, media fragment rejection, and deterministic normalization. |
 | PHP integration | WordPress registers all three blocks. A valid block works through `do_blocks()`. Verify source eligibility, stale slugs, defaults, booleans, enum fallback, and clamping for 1, 12, below/above bounds and malformed values. Assert the selected post type, ordering and tie-breaking, status/password limits, repeated grids, and unchanged global post. |
 | PHP markup | Check the semantic wrapper and list, valid heading levels, title fallback, links, localized dates, optional escaped excerpts, and images with usable responsive attributes. Assert an empty string for invalid sources and zero eligible results. Verify attribute and text escaping with benign punctuation and invalid URL fixtures. |
-| Editor E2E | Insert all three by name, edit controls, save, reopen, and check serialization and console errors. Verify actual frontend markup after navigation. Exercise Feature Card media and grid preview settings, reload, empty/error states, and stale preview responses. |
+| Editor E2E | Insert, duplicate, independently edit, save and reopen the blocks. Verify anonymous frontend output and refreshed grid results after publishing a matching source. Exercise keyboard link editing, image replacement and decorative alt, unavailable-source recovery, and loading/empty/error live-region messages. Run axe against the rendered blocks. |
 | Asset smoke | Verify shared styles apply in the editor canvas and frontend, editor-only controls load in the editor, and the plugin's editor JS and editor-only CSS aren’t loaded on the frontend. Verify all metadata file references resolve and dependencies load on the minimum WordPress release. |
 
 Run the planned commands below after implementation, with the separate
@@ -105,6 +109,10 @@ Record any skipped coverage alongside executed checks.
   and ensure the anchor has a usable accessible name.
 - Set a native background and border radius with a feature accent selected.
   Verify all appearance settings persist and the accent stays independent.
+  The block-theme browser run also sets radius through the native Inspector
+  and verifies it after reopening. Twenty Twenty-One disables that control.
+  Use `WP_CLASSIC_THEME=true` on that fixture to retain the separate
+  serialization assertion and the rest of the browser coverage.
 
 ### Dynamic Posts Grid
 
@@ -123,6 +131,14 @@ Record any skipped coverage alongside executed checks.
   Change query settings rapidly and confirm the last selection wins. Use a
   permitted author editing their own post, and check that a user without
   edit permission cannot obtain an editor preview through the Core endpoint.
+- For a populated preview, assert that the list and its post headings are
+  readable, no preview titles have a link role or href, and keyboard and
+  middle-click interactions leave the editor available. On the public page,
+  assert a named, focusable link points to the specific published fixture.
+  Leave an earlier renderer response in flight while selecting a new heading
+  level and verify the final level still renders when the earlier request
+  finishes. Verify ordinary rendering through the REST posts endpoint and
+  unmarked Core renderer calls retain public links.
 
 ## Manual accessibility and layout
 
@@ -139,9 +155,31 @@ Record any skipped coverage alongside executed checks.
   PHP, JS, and metadata strings load through WordPress. Distinguish translated
   UI from editor-authored content.
 
+### Reproducible RTL check
+
+1. Use a disposable site with the release candidate, a bundled block theme,
+   at least two published posts, and a page with a CTA, an image-first Feature
+   Card set to **Beside text**, and a three-column grid.
+2. Run `wp language core install ar --activate` in that site. Reload the
+   public page in a new browser session and verify its `html[dir="rtl"]`.
+3. Use a viewport wide enough for the Feature Card and grid containers.
+   Verify the Feature Card's image and the grid's first item start on the
+   right while the DOM order remains unchanged. Check the three shared RTL
+   stylesheet handles or their inline style contents in DevTools.
+4. Set the viewport to 320 CSS pixels. Verify the layout stacks, the grid
+   displays one column, and `document.documentElement.scrollWidth` is no
+   greater than `document.documentElement.clientWidth`. Switch the disposable
+   site back to its original locale when finished.
+
 ## Release smoke test
 
-1. Use the output of `npm run package`. Inspect the listing for the sole
+CI checks the generated ZIP at the floor using `.wp-env.package.json`.
+Record the workflow run, inner ZIP SHA-256, and the separate upload and
+lifecycle outcome on both required stacks for the final candidate.
+
+1. Download the `installable-plugin` artifact for the candidate commit and
+   extract the original inner ZIP. Use a local `npm run package` archive
+   for development checks. Inspect the release candidate for the sole
    top-level folder `custom-gutenberg-blocks/`, every expected runtime file,
    and absence of development files and dependency directories. Validate all
    metadata references against the files inside the ZIP.

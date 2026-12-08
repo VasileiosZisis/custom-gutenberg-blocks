@@ -101,14 +101,20 @@ release matrix on the Docker environment. [wp-env runtimes and commands](https:/
 | `npm run test:e2e` | `wp-scripts test-e2e` with Playwright configured for `tests/e2e/`, the test site's base URL, and an isolated WordPress instance. |
 | `npm run package` | Build production assets, stage the allowlisted plugin files, create the ZIP, and verify its contents. |
 
-The verification workflow runs lint, JS unit tests, PHP syntax checks,
-packaging, and separate WordPress integration and browser jobs for the floor
-and current stack. CI retains the ZIP, screenshots, and browser failure
-traces when available. Run broader release checks against the
+The verification workflow runs lint, JS unit tests, and a production build
+with PHP syntax checks. The WordPress matrix runs PHP and Chromium integration
+tests on the exact floor, the latest 6.8 patch, and the current stable branch.
+One row activates the pinned Twenty Twenty-One classic theme. Packaging runs
+after the quality job and all WordPress rows pass. CI retains the ZIP,
+browser screenshots, failure traces, and WordPress failure logs when
+available. Run broader release checks against the
 [test plan](TEST_PLAN.md). [WordPress scripts testing](https://developer.wordpress.org/block-editor/reference-guides/packages/packages-scripts/),
 [WordPress Coding Standards](https://github.com/WordPress/WordPress-Coding-Standards).
 
 ## Verification run
+
+The table below records the original implementation run. For results from the
+subsequent QA pass, see the [QA report](QA_REPORT.md).
 
 | Check | Observed result |
 | --- | --- |
@@ -131,9 +137,18 @@ Earlier WebKit runs flagged Core requests canceled while navigating away
 from the editor. The final tests reopen and view the content in separate
 tabs and continue to assert browser errors for each tab.
 
-Release QA still needs the remaining Core/PHP combinations, RTL checks,
-keyboard and screen-reader review, and third-party visibility-plugin checks
-for sites that need them.
+## QA follow-up
+
+The QA pass keeps the original block architecture and serialization contracts.
+It adds a version-pinned runtime matrix, regression coverage for keyboard
+interactions, block duplication, preview announcements, and anonymous query
+results, plus a separate install of the rebuilt ZIP. The [test plan](TEST_PLAN.md)
+defines release coverage and the [known limitations](KNOWN_LIMITATIONS.md)
+record remaining manual and site-specific checks.
+
+Disable automatic updates in disposable pinned environments so that runs use
+the requested WordPress patch version. Record the observed Core, PHP, theme,
+and browser versions in the QA handoff.
 
 ## Installable ZIP
 
@@ -172,3 +187,27 @@ for sites that need them.
 | Many grids add database or rendering work | Bound each query, skip pagination counts, and measure repeated grids before adding caching. Site-wide page caches can delay content refresh. |
 | Static image URL becomes stale after media edits | Preserve the saved image data and support easy replacement. Document the expected update workflow. |
 | Release omits runtime files or advertises unsupported versions | Validate archive contents and install the actual ZIP. Record the measured WordPress/PHP matrix in release notes. |
+
+## Release remediation
+
+The Core `ServerSideRender` component passes a private editor opt-in through
+`urlQueryArgs`. The plugin checks the exact Core block-renderer route, edit
+context and opt-in during `rest_dispatch_request`, after Core's normal
+permission check. It calls the matched handler with a temporary
+`render_block_context` filter for this block, then removes the filter even if
+rendering throws. The PHP template uses that block context for noninteractive
+title markup with the same list, heading and styling. REST post content and
+unmarked Core renderer calls use the public markup. The opt-in is transient
+and never becomes a stored block attribute.
+
+The shared picker now imports Core's stable `LinkControl`. Native border
+radius support and the static serializers are retained. The package job
+mounts the ZIP and integration fixtures into a clean WordPress environment,
+installs the ZIP, and runs its focused browser and PHP checks before artifact
+upload. Final local and remote results belong in the
+[QA report](QA_REPORT.md).
+
+The verified release candidate is the inner ZIP from GitHub Actions run
+`47907378506`, artifact `16101040098`, for implementation commit
+`85129118857f65ffa8599ed03a117bf870443c94`. Its checksum, tested environments
+and activation results are in the [exact artifact record](QA_REPORT.md#exact-ci-artifact-verification).

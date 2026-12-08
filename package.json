@@ -4,7 +4,11 @@
   "description": "Three native WordPress blocks for calls to action, feature cards, and curated post grids.",
   "author": "Vasilis Zisis",
   "license": "GPL-2.0-or-later",
-  "keywords": [ "wordpress", "gutenberg", "blocks" ],
+  "keywords": [
+    "wordpress",
+    "gutenberg",
+    "blocks"
+  ],
   "homepage": "https://github.com/VasileiosZisis/custom-gutenberg-blocks",
   "repository": {
     "type": "git",
@@ -18,7 +22,9 @@
     "node": "^24.18.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.65.2",
+    "@wordpress/a11y": "5.3.0",
     "@wordpress/block-editor": "20.2.0",
     "@wordpress/blocks": "17.3.0",
     "@wordpress/components": "45.1.0",

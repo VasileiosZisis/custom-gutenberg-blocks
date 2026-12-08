@@ -1,6 +1,4 @@
-// WordPress 6.8 exposes its native link picker under this export.
-// eslint-disable-next-line @wordpress/no-unsafe-wp-apis
-import { __experimentalLinkControl as LinkControl } from '@wordpress/block-editor';
+import { LinkControl } from '@wordpress/block-editor';
 import { Button, PanelBody, Popover, TextControl } from '@wordpress/components';
 import { useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';

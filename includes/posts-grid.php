@@ -50,6 +50,41 @@ function enqueue_grid_post_types(): void {
 add_action( 'enqueue_block_editor_assets', __NAMESPACE__ . '\enqueue_grid_post_types' );
 
 /**
+ * Give the opted-in Core editor render a noninteractive block context.
+ *
+ * This filter runs after Core has checked the renderer's permissions.
+ *
+ * @param mixed            $result  Existing dispatch result, or null.
+ * @param \WP_REST_Request $request Matched REST request.
+ * @param string           $route   Matched route pattern.
+ * @param array            $handler Matched route handler.
+ * @return mixed REST dispatch result.
+ */
+function render_grid_editor_preview( $result, \WP_REST_Request $request, string $route, array $handler ) {
+	if ( null !== $result || '/wp/v2/block-renderer/vz-blocks/dynamic-posts-grid' !== $request->get_route()
+		|| 'edit' !== $request->get_param( 'context' ) || '1' !== $request->get_param( 'vz_grid_editor_preview' )
+	) {
+		return $result;
+	}
+
+	$mark_preview = static function ( array $context, array $parsed_block ): array {
+		if ( 'vz-blocks/dynamic-posts-grid' === $parsed_block['blockName'] ) {
+			$context['vz-blocks/grid-editor-preview'] = true;
+		}
+
+		return $context;
+	};
+
+	add_filter( 'render_block_context', $mark_preview, 10, 2 );
+	try {
+		return call_user_func( $handler['callback'], $request );
+	} finally {
+		remove_filter( 'render_block_context', $mark_preview, 10 );
+	}
+}
+add_filter( 'rest_dispatch_request', __NAMESPACE__ . '\render_grid_editor_preview', PHP_INT_MAX, 4 );
+
+/**
  * Normalize block values before using them in a query or markup.
  *
  * @param array $attributes Stored block attributes.

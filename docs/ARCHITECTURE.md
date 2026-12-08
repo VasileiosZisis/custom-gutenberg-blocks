@@ -156,8 +156,11 @@ Use the default `ServerSideRender` component from
 documented 6.8 import and forwards the edited post ID when available. It
 passes the plugin-owned query and display attributes to Core's authenticated
 block-renderer endpoint. Placeholder components expose loading, error, and
-empty states. Handle unavailable sources locally and prevent navigation
-from preview links. Debounce setting changes for 300 ms, then mount the Core
+empty states. Handle unavailable sources locally and render noninteractive
+post titles in the editor through scoped block context. The
+[implementation plan](IMPLEMENTATION_PLAN.md#release-remediation) records how
+the editor opts in through the Core renderer. Debounce setting changes for
+300 ms, then mount the Core
 renderer with the settled settings. This keeps the preview aligned with the
 latest selection if an earlier render was still pending on WordPress 6.8.
 Keep the control surface operable during requests.

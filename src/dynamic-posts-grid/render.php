@@ -5,6 +5,7 @@
  * @package VZ_Blocks
  *
  * @var array $attributes Block attributes.
+ * @var \WP_Block $block Current block instance.
  */
 
 namespace VZ_Blocks;
@@ -18,7 +19,8 @@ if ( ! $grid_posts ) {
 	return;
 }
 
-$heading = 'h' . $settings['headingLevel'];
+$heading    = 'h' . $settings['headingLevel'];
+$is_preview = ! empty( $block->context['vz-blocks/grid-editor-preview'] );
 
 $image_tags = array(
 	'img' => array_fill_keys(
@@ -45,7 +47,7 @@ $image_tags = array(
 			<?php
 			$entry_title = wp_strip_all_tags( get_the_title( $entry ), true );
 			$entry_title = '' === $entry_title ? __( 'Untitled post', 'custom-gutenberg-blocks' ) : $entry_title;
-			$entry_url   = esc_url( get_permalink( $entry ), null, 'db' );
+			$entry_url   = $is_preview ? '' : esc_url( get_permalink( $entry ), null, 'db' );
 			$excerpt     = $settings['showExcerpt'] ? wp_strip_all_tags( $entry->post_excerpt, true ) : '';
 			?>
 			<li class="vz-posts-grid__item">
@@ -59,7 +61,9 @@ $image_tags = array(
 				?>
 				<div class="vz-posts-grid__content">
 					<<?php echo esc_html( $heading ); ?> class="vz-posts-grid__heading">
-						<?php if ( '' !== $entry_url ) : ?>
+						<?php if ( $is_preview ) : ?>
+							<span class="vz-posts-grid__preview-title"><?php echo esc_html( $entry_title ); ?></span>
+						<?php elseif ( '' !== $entry_url ) : ?>
 							<a href="<?php echo esc_url( $entry_url ); ?>"><?php echo esc_html( $entry_title ); ?></a>
 						<?php else : ?>
 							<?php echo esc_html( $entry_title ); ?>

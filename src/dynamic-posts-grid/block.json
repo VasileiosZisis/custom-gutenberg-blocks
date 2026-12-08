@@ -21,6 +21,7 @@
     "showExcerpt": { "type": "boolean", "default": false }
   },
   "supports": { "html": false },
+  "usesContext": [ "vz-blocks/grid-editor-preview" ],
   "editorScript": "file:./index.js",
   "editorStyle": "file:./index.css",
   "style": "file:./style-index.css",
