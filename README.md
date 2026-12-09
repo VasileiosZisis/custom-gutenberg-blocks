@@ -8,8 +8,8 @@
 A native WordPress plugin for building calls to action, illustrated feature
 sections, and automatically updated post grids in the block editor.
 
-Vasilis Zisis built this self-initiated portfolio project to demonstrate how
-custom blocks can give site editors purpose-built controls that fit WordPress.
+Editors can configure links, select images from the Media Library, and choose
+which posts the grid displays.
 
 ![The Native Plant Field Guide open in the WordPress editor, with the Feature Card selected and its layout, image and link settings visible](docs/screenshots/editor.png)
 
