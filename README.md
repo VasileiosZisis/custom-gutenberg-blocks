@@ -11,7 +11,22 @@ sections, and automatically updated post grids in the block editor.
 Vasilis Zisis built this self-initiated portfolio project to demonstrate how
 custom blocks can give site editors purpose-built controls that fit WordPress.
 
-![The Native Plant Field Guide open in the WordPress editor, with the Feature Card selected and its layout, image and link settings visible](docs/screenshots/editor.png)
+## Featured portfolio showcase — Nexora
+
+Nexora is a fictional business consultancy created to demonstrate the native Call to Action block in a realistic services page. Two independently configured CTA instances showcase inline content editing, link settings, native colors and alignment, semantic static HTML, and responsive styling without a third-party page builder.
+
+![Nexora services page showing the finished Gutenberg CTA block](docs/portfolio/project-15/screenshots/01-custom-gutenberg-cta-frontend.png)
+
+- [Frontend showcase](docs/portfolio/project-15/screenshots/01-custom-gutenberg-cta-frontend.png)
+- [Native Gutenberg editing](docs/portfolio/project-15/screenshots/02-native-gutenberg-editor.png)
+- [Color and alignment customization](docs/portfolio/project-15/screenshots/03-gutenberg-block-customization.png)
+- [Desktop and mobile presentation](docs/portfolio/project-15/screenshots/04-responsive-gutenberg-cta.png)
+
+[Read the Nexora case study](docs/portfolio/project-15/README.md) · [View the published Fiverr portfolio project](https://www.fiverr.com/users/vasilis_zisis/portfolio/NmIyNjk0YzZmMzA0YTM4NDU5N2JjOTI0)
+
+This self-initiated demonstration uses the existing plugin; the Nexora page, templates and photography are demonstration assets, not part of the installable plugin.
+
+---
 
 ## What editors can build
 
@@ -28,6 +43,8 @@ Query and Display panels next to the populated preview.
 ## Field Guide demo
 
 The Native Plant Field Guide uses all three blocks in one page.
+
+![The Native Plant Field Guide open in the WordPress editor, with the Feature Card selected and its layout, image and link settings visible](docs/screenshots/editor.png)
 
 ![Desktop frontend showing the Field Guide call to action, a botanical feature card, and three posts side by side](docs/screenshots/frontend.png)
 
