@@ -53,5 +53,14 @@ were authorized for Stage 6 closeout.
 [Screenshot provenance and acceptance](SCREENSHOTS.md) ·
 [Demo setup](DEMO_SETUP.md) · [Stage 5 verification](VERIFICATION.md)
 
-Stage 7 portfolio information and Stage 8 upload, publication, and final
-verification are pending. The portfolio has not been published on Fiverr.
+## Publication and final acceptance
+
+**Completed and formally accepted on December 19, 2026.**
+
+The [published Fiverr portfolio project](https://www.fiverr.com/users/vasilis_zisis/portfolio/NmIyNjk0YzZmMzA0YTM4NDU5N2JjOTI0) is titled **Custom WordPress Gutenberg CTA Block**. Stage 7 approved the portfolio information, and Stage 8 confirmed public access while signed out, the approved description and four screenshot compositions in order, the Business consulting industry, Website Development category, December 2026 start month, 1–7 day duration, and the displayed price range of up to $50. The listed cost represents estimated commercial value, not paid client work. The exact entered amount is not publicly visible.
+
+The project also opens from the Gutenberg gig's public My Portfolio section. The private seller-side Link to catalog setting and the published image file hashes were not independently verified.
+
+Fiverr's portfolio grid crops the 16:9 cover to a 4:3 thumbnail, clipping part of the embedded heading. The CTA and complete project name remain visible, and the detailed gallery preserves the composition. The developer accepted this as a non-blocking limitation; the approved masters remain unchanged.
+
+All eight stages are approved. The Project 15 branch was pushed in the Stage 6 closeout (commit `d86236ab2c9f01dfe2c067a5953c2752a1848b66`). Merging into `main` remains deferred pending separate authorization. No production plugin or release changes are required for portfolio closure.
