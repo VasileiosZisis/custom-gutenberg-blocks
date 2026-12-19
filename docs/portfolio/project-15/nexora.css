@@ -1,0 +1,377 @@
+/* BEGIN Project 15 Nexora */
+.nexora-site,
+.nexora-content {
+	--nexora-navy: #10243b;
+	--nexora-blue: #254e63;
+	--nexora-mint: #d3f5de;
+	--nexora-soft: #edf4f1;
+	--nexora-body: #475569;
+	--nexora-line: #dce7e3;
+	--nexora-gutter: clamp(18px, 4vw, 56px);
+	--nexora-space: clamp(40px, 6.6vw, 94px);
+	color: var(--nexora-navy);
+	font-family: var(--wp--preset--font-family--manrope, system-ui, sans-serif);
+	font-size: 16px;
+	line-height: 1.65;
+}
+
+.wp-site-blocks:has(> .nexora-site) {
+	padding-block: 0;
+}
+
+.nexora-site > *,
+.nexora-main > *,
+.nexora-content > *,
+.nexora-content .nexora-wrap > *,
+.nexora-header > *,
+.nexora-footer .nexora-wrap > * {
+	margin-block: 0;
+}
+
+:is(.nexora-site, .nexora-content) .nexora-wrap {
+	box-sizing: border-box;
+	width: min(100% - 2 * var(--nexora-gutter), 1160px);
+	margin-inline: auto;
+}
+
+.nexora-site a:focus-visible,
+.nexora-site button:focus-visible {
+	outline-offset: 4px;
+}
+
+.nexora-site .nexora-header {
+	min-height: 78px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 20px;
+}
+
+.nexora-site .nexora-wordmark {
+	font-size: 29px;
+	font-weight: 800;
+	line-height: 1.15;
+	letter-spacing: -.075em;
+}
+
+.nexora-wordmark a {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	text-decoration: none;
+}
+
+.nexora-wordmark a::before {
+	content: "";
+	width: .85em;
+	aspect-ratio: 1;
+	background: linear-gradient(135deg, var(--nexora-navy) 48%, var(--nexora-mint) 49%);
+	border-radius: 24% 43% 24% 43%;
+	transform: rotate(-12deg);
+}
+
+.nexora-header .wp-block-navigation,
+.nexora-footer .wp-block-navigation {
+	--navigation-layout-justification-setting: flex-end;
+	font-size: 14px;
+	font-weight: 700;
+}
+
+.nexora-site .nexora-nav-cta > a.wp-block-navigation-item__content,
+.nexora-hero .wp-block-button__link {
+	background: var(--nexora-navy);
+	color: #fff;
+	border-radius: 8px;
+	padding: 10px 18px;
+	font-size: 15px;
+	font-weight: 700;
+	text-decoration: none;
+}
+
+.nexora-site .nexora-nav-cta > a.wp-block-navigation-item__content:hover,
+.nexora-hero .wp-block-button__link:hover {
+	background: var(--nexora-blue);
+	color: #fff;
+}
+
+.nexora-site .nexora-nav-cta .wp-block-navigation-item__label {
+	color: #fff;
+}
+
+.nexora-hero {
+	padding-block: clamp(36px, 6vw, 86px);
+	background: var(--nexora-soft);
+}
+
+.nexora-content :is(.nexora-hero-layout, .nexora-approach-layout) {
+	display: grid;
+	align-items: center;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: clamp(28px, 5vw, 76px);
+}
+
+.nexora-content .nexora-eyebrow {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin: 0 0 14px;
+	color: var(--nexora-blue);
+	font-size: .75rem;
+	font-weight: 800;
+	letter-spacing: .14em;
+	text-transform: uppercase;
+}
+
+.nexora-eyebrow::before {
+	content: "";
+	width: 18px;
+	height: 2px;
+	background: currentcolor;
+}
+
+.nexora-content :is(.nexora-h1, .nexora-h2, .nexora-card h3, .nexora-step h3) {
+	color: var(--nexora-navy);
+	font-weight: 800;
+	text-wrap: balance;
+	margin-block: 0;
+}
+
+.nexora-content .nexora-h1 {
+	font-size: clamp(2.15rem, 5vw, 4rem);
+	letter-spacing: -.065em;
+	line-height: 1.04;
+	max-width: 13ch;
+}
+
+.nexora-content .nexora-h2 {
+	font-size: clamp(1.95rem, 3.65vw, 2.85rem);
+	letter-spacing: -.05em;
+	line-height: 1.12;
+}
+
+.nexora-content .nexora-lead {
+	margin: 16px 0 0;
+	max-width: 58ch;
+	color: var(--nexora-body);
+	font-size: clamp(1rem, 1.4vw, 1.125rem);
+	font-weight: 450;
+}
+
+.nexora-content .nexora-hero-copy .wp-block-buttons {
+	margin-block-start: 26px;
+}
+
+.nexora-hero .wp-block-button__link {
+	padding: 13px 20px;
+}
+
+.nexora-content :is(.nexora-hero-image, .nexora-approach-image) img {
+	display: block;
+	width: 100%;
+	aspect-ratio: 4 / 3;
+	object-fit: cover;
+	border-radius: 18px;
+}
+
+.nexora-content .nexora-approach-image img {
+	aspect-ratio: 1 / 1;
+	object-position: 48% center;
+}
+
+.nexora-services {
+	padding-block: var(--nexora-space) clamp(30px, 4.5vw, 64px);
+}
+
+.nexora-content .nexora-card-grid {
+	margin-block-start: clamp(22px, 3.5vw, 38px);
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 16px;
+}
+
+.nexora-content .nexora-card {
+	margin: 0;
+	padding: clamp(20px, 2.6vw, 30px);
+	border: 1px solid var(--nexora-line);
+	border-radius: 14px;
+	background: #fff;
+}
+
+.nexora-card::before {
+	content: "";
+	display: block;
+	width: 44px;
+	height: 44px;
+	margin-block-end: 20px;
+	border-radius: 11px;
+	background: var(--nexora-icon) center / 24px no-repeat, var(--nexora-soft);
+}
+
+.nexora-icon-strategy { --nexora-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23254e63' stroke-width='1.6' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='m15.8 8.2-2 5.6-5.6 2 2-5.6z'/%3E%3C/svg%3E"); }
+.nexora-icon-digital { --nexora-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23254e63' stroke-width='1.6' stroke-linecap='round'%3E%3Crect x='3' y='4' width='18' height='13' rx='2'/%3E%3Cpath d='M8 21h8m-4-4v4M3 8h18'/%3E%3C/svg%3E"); }
+.nexora-icon-growth { --nexora-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23254e63' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h16M4 16l5-5 4 3 6-7m-5 0h5v5'/%3E%3C/svg%3E"); }
+.nexora-icon-process { --nexora-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23254e63' stroke-width='1.6' stroke-linecap='round'%3E%3Crect x='9' y='3' width='6' height='5' rx='1'/%3E%3Crect x='3' y='16' width='6' height='5' rx='1'/%3E%3Crect x='15' y='16' width='6' height='5' rx='1'/%3E%3Cpath d='M12 8v4m-6 4v-4h12v4'/%3E%3C/svg%3E"); }
+.nexora-icon-implementation { --nexora-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23254e63' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 3.5 7.5v9L12 21l8.5-4.5v-9L12 3Zm0 9 8.5-4.5M12 12 3.5 7.5M12 12v9'/%3E%3C/svg%3E"); }
+.nexora-icon-consulting { --nexora-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23254e63' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.5 11.5a8.5 7 0 0 1-8.5 7H9l-5 2 1.4-4A7 7 0 0 1 3.5 11.5a8.5 7 0 1 1 17 0ZM8 10h8m-8 3h5'/%3E%3C/svg%3E"); }
+
+.nexora-content .nexora-card h3 {
+	font-size: 1.3rem;
+	line-height: 1.18;
+	letter-spacing: -.025em;
+	text-wrap: pretty;
+}
+
+.nexora-content :is(.nexora-card, .nexora-step) p {
+	margin: 7px 0 0;
+	color: var(--nexora-body);
+	font-size: .975rem;
+	font-weight: 450;
+}
+
+.nexora-primary {
+	padding-block-end: var(--nexora-space);
+}
+
+.nexora-approach {
+	padding-block: var(--nexora-space);
+	background: #f5f8f7;
+}
+
+.nexora-steps {
+	counter-reset: nexora-step;
+	margin-block-start: 24px;
+}
+
+.nexora-content .nexora-step {
+	counter-increment: nexora-step;
+	display: grid;
+	grid-template-columns: 35px minmax(0, 1fr);
+	column-gap: 13px;
+	margin: 0;
+	padding-block: 12px;
+	border-block-start: 1px solid var(--nexora-line);
+}
+
+.nexora-step::before {
+	content: counter(nexora-step, decimal-leading-zero);
+	grid-row: span 2;
+	align-self: start;
+	font-size: .83rem;
+	font-weight: 800;
+	text-align: center;
+	padding-block: 6px;
+	border-radius: 50%;
+	background: var(--nexora-mint);
+	color: var(--nexora-navy);
+}
+
+.nexora-content .nexora-step h3 {
+	font-size: 1.075rem;
+	line-height: 1.3;
+	text-wrap: pretty;
+}
+
+.nexora-content .nexora-step p {
+	grid-column: 2;
+	margin-block-start: 2px;
+}
+
+.nexora-secondary {
+	padding-block-start: var(--nexora-space);
+}
+
+.nexora-contact {
+	padding-block: clamp(44px, 6vw, 84px);
+	text-align: center;
+}
+
+.nexora-contact .nexora-lead {
+	margin-inline: auto;
+}
+
+.nexora-footer {
+	background: var(--nexora-navy);
+	color: #fff;
+	padding-block: 38px 26px;
+}
+
+.nexora-footer .nexora-footer-layout {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 24px;
+}
+
+.nexora-footer :is(.nexora-footer-brand p, .nexora-disclosure) {
+	margin-block: 0;
+}
+
+.nexora-footer .nexora-footer-brand p + p {
+	margin-block-start: 10px;
+}
+
+.nexora-footer :is(a, a:visited) {
+	color: #fff;
+}
+
+.nexora-footer .nexora-wordmark a::before {
+	background: linear-gradient(135deg, var(--nexora-mint) 48%, #fff 49%);
+}
+
+.nexora-footer .nexora-wrap > .nexora-disclosure {
+	margin-block-start: 26px;
+	padding-block-start: 18px;
+	border-block-start: 1px solid #536478;
+	color: #cedae5;
+	font-size: .875rem;
+}
+
+@media (max-width: 900px) {
+	.nexora-content .nexora-card-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 660px) {
+	.nexora-site .nexora-header {
+		min-height: 62px;
+	}
+
+	.nexora-content :is(.nexora-hero-layout, .nexora-approach-layout, .nexora-card-grid) {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.nexora-content .nexora-approach-image img {
+		aspect-ratio: 4 / 3;
+	}
+
+	.nexora-footer .nexora-footer-layout {
+		align-items: flex-start;
+		flex-direction: column;
+	}
+
+	.nexora-footer .wp-block-navigation .wp-block-navigation__container {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		justify-content: start;
+		gap: 8px 22px;
+	}
+
+	.nexora-hero .nexora-eyebrow {
+		gap: 8px;
+		letter-spacing: .1em;
+	}
+
+	.nexora-hero .nexora-eyebrow::before {
+		width: 12px;
+		flex-shrink: 0;
+	}
+}
+
+@media (min-width: 600px) and (max-width: 720px) {
+	.nexora-header .wp-block-navigation {
+		--wp--style--block-gap: .6rem;
+		font-size: 13px;
+	}
+}
+/* END Project 15 Nexora */
