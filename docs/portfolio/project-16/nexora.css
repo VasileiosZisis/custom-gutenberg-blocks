@@ -1,0 +1,182 @@
+.nexora-insights-site,
+.nexora-insights-feed {
+	--nexora-navy: #10243b;
+	--nexora-blue: #254e63;
+	--nexora-mint: #d3f5de;
+	--nexora-soft: #edf4f1;
+	--nexora-body: #475569;
+	--nexora-line: #dce7e3;
+	--nexora-gutter: clamp(18px, 4vw, 56px);
+
+	color: var(--nexora-navy);
+	font-family: var(--wp--preset--font-family--manrope, system-ui, sans-serif);
+	font-size: 16px;
+	line-height: 1.65;
+}
+
+.wp-site-blocks:has(> .nexora-insights-site) {
+	padding-block: 0;
+}
+
+.nexora-insights-site > *,
+.nexora-insights-site .nexora-insights-main > * {
+	margin-block: 0;
+}
+
+.nexora-insights-site .nexora-insights-wrap {
+	box-sizing: border-box;
+	width: min(100% - 2 * var(--nexora-gutter), 1160px);
+	margin-inline: auto;
+}
+
+.nexora-insights-site :is(.nexora-insights-header, .nexora-insights-footer-row) {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 20px;
+}
+
+.nexora-insights-site .nexora-insights-header {
+	min-height: 78px;
+}
+
+.nexora-insights-site nav {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px clamp(14px, 3vw, 32px);
+	font-size: 14px;
+	font-weight: 700;
+}
+
+.nexora-insights-site nav a,
+.nexora-insights-site .nexora-insights-wordmark {
+	color: inherit;
+	text-decoration: none;
+}
+
+.nexora-insights-site nav a:hover,
+.nexora-insights-site nav a[aria-current="page"] {
+	text-decoration: underline;
+	text-underline-offset: 0.35em;
+}
+
+.nexora-insights-site a:focus-visible {
+	outline: 2px solid currentcolor;
+	outline-offset: 4px;
+}
+
+.nexora-insights-site .nexora-insights-wordmark {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	font-size: 29px;
+	font-weight: 800;
+	line-height: 1.15;
+	letter-spacing: -0.075em;
+}
+
+.nexora-insights-wordmark::before {
+	content: "";
+	width: 0.85em;
+	aspect-ratio: 1;
+	background: linear-gradient(135deg, var(--nexora-navy) 48%, var(--nexora-mint) 49%);
+	border-radius: 24% 43% 24% 43%;
+	transform: rotate(-12deg);
+}
+
+.nexora-insights-site nav .nexora-insights-contact {
+	padding: 8px 16px;
+	border-radius: 8px;
+	background: var(--nexora-navy);
+	color: #fff;
+}
+
+.nexora-insights-hero {
+	padding-block: clamp(28px, 4.3vw, 62px);
+	background: var(--nexora-soft);
+}
+
+.nexora-insights-hero h1 {
+	margin: 0;
+	color: var(--nexora-navy);
+	font-size: clamp(2.1rem, 5vw, 4rem);
+	font-weight: 800;
+	line-height: 1.06;
+	letter-spacing: -0.065em;
+}
+
+.nexora-insights-hero .nexora-insights-eyebrow {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin: 0 0 12px;
+	color: var(--nexora-blue);
+	font-size: 0.75rem;
+	font-weight: 800;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+}
+
+.nexora-insights-eyebrow::before {
+	content: "";
+	flex: 0 0 18px;
+	height: 2px;
+	background: currentcolor;
+}
+
+.nexora-insights-lead {
+	max-width: 62ch;
+	margin: 12px 0 0;
+	color: var(--nexora-body);
+	font-size: clamp(1rem, 1.4vw, 1.125rem);
+}
+
+.nexora-insights-site .nexora-insights-feed {
+	padding-block: clamp(30px, 4.6vw, 64px) clamp(44px, 6vw, 86px);
+}
+
+.nexora-insights-feed .wp-block-vz-blocks-featured-content-grid {
+	--vz-fcg-text: #10243b;
+	--vz-fcg-accent: #254e63;
+	--vz-fcg-feature: #d3f5de;
+	--vz-fcg-section: #f5f8f7;
+	--vz-fcg-muted: #475569;
+	--vz-fcg-border: #dce7e3;
+	--vz-fcg-radius: 14px;
+}
+
+.nexora-insights-main {
+	background: #f5f8f7;
+}
+
+.nexora-insights-footer {
+	padding-block: 38px 26px;
+	background: var(--nexora-navy);
+	color: #fff;
+}
+
+.nexora-insights-footer .nexora-insights-wordmark::before {
+	background: linear-gradient(135deg, var(--nexora-mint) 48%, #fff 49%);
+}
+
+.nexora-insights-footer .nexora-insights-disclosure {
+	margin: 26px 0 0;
+	padding-block-start: 18px;
+	border-block-start: 1px solid #536478;
+	color: #cedae5;
+	font-size: 0.875rem;
+}
+
+@media (max-width: 660px) {
+	.nexora-insights-site .nexora-insights-header,
+	.nexora-insights-site .nexora-insights-footer-row {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 12px;
+	}
+
+	.nexora-insights-site .nexora-insights-header {
+		padding-block: 14px;
+	}
+}
