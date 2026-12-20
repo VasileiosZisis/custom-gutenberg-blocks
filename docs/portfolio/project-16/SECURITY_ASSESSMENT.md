@@ -1,5 +1,7 @@
 # Stage 5E security assessment
 
+See the [Stage 5F.1 outstanding conditions](OUTSTANDING_CONDITIONS.md) for the updated audit, tested remediation proposals, Composer executable assessment, and remaining owner decisions.
+
 The December 20, 2026 audit of the locked npm tree reported 25 affected package entries, including 5 high, 17 moderate, and 3 low. `npm audit --json` exited 1. `npm audit --omit=dev --json` and `composer audit --format=json` both exited 0 with zero reported advisories. Packagist separately warned that the host Composer 2.8.9 executable is behind its security fixes. Advisory data can change between runs. [npm audit documentation](https://docs.npmjs.com/cli/v11/commands/npm-audit/)
 
 ## Exposure and disposition

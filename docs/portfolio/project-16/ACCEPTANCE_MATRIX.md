@@ -21,7 +21,7 @@ Stage 5E used current source, a separate verification ZIP, and isolated Nexora s
 | AC15 | Missing images and excerpts | Mixed image fixtures and safe fallback/empty excerpt coverage | PASS | Visual and PHP fixtures |
 | AC16 | Empty and partial result sets | 0–5 and 7 in focused browser cases, plus 6 in PHP | PASS | Visual and PHP fixtures |
 | AC17 | Reflow at 320 CSS pixels | Natural page width, overflow and text-spacing overrides | PASS | Visual fixture and Nexora scans |
-| AC18 | Keyboard and accessibility | Scoped axe, keyboard focus, media preferences, semantics and notices | PARTIAL | Physical assistive technology and actual browser-zoom tests were unavailable |
+| AC18 | Keyboard and accessibility | Stage 5E scoped axe, focus and reflow, plus Stage 5F.1 native Brave 200% zoom, public keyboard traversal and a targeted Gutenberg focus check | PARTIAL | Both desktop layouts passed. Practical screen-reader and manual Gutenberg checks remain open. Windows Playwright WebKit skips even plain links during sequential focus. [Stage 5F.1 evidence](OUTSTANDING_CONDITIONS.md) |
 | AC19 | Safe attributes and content | Strict normalized types, bounded excerpts, output and Core permissions checks | PASS | PHP and unit fixtures. Coverage is limited to tested input classes. |
 | AC20 | One bounded content query | `pre_get_posts` instruments one query per valid block and zero for invalid category | PASS | PHP fixture. Counts `WP_Query` calls, not SQL statements. |
 | AC21 | Original three blocks | Source and package browser workflows, released source comparison, Project 15 reproduction | PASS | Original fixtures and `project-15-regression.json` |
