@@ -1,5 +1,9 @@
 # Stage 5D verification
 
+See the [Stage 5E quality assurance record](QUALITY_ASSURANCE.md) for the
+expanded automated checks and the [acceptance matrix](ACCEPTANCE_MATRIX.md)
+for requirements traceability.
+
 The source site and the isolated ZIP site ran WordPress **6.8** and PHP
 **8.3.38**. Browser checks used the repository's Playwright 1.65.2 Chromium.
 Twenty Twenty-Five **1.2** supplied the source and demo block theme, and
