@@ -12,15 +12,24 @@ jobs:
   quality:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24.18.0
           cache: npm
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: '8.3'
           coverage: none
+      - name: Record runner and tool versions
+        run: |
+          uname -srm
+          . /etc/os-release
+          printf '%s\n' "$PRETTY_NAME"
+          node --version
+          npm --version
+          php --version
+          composer --version
       - run: npm ci
       - run: composer install --no-interaction --no-progress
       - run: npm run lint
@@ -55,8 +64,8 @@ jobs:
       WP_ENV_CORE: https://wordpress.org/wordpress-${{ matrix.wordpress }}.zip
       WP_ENV_PHP_VERSION: ${{ matrix.php }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24.18.0
           cache: npm
@@ -64,8 +73,17 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run wp-env -- start --config=.wp-env.test.json
-      - name: Record WordPress and PHP versions
+      - name: Record runner, browser and WordPress versions
         run: |
+          uname -srm
+          . /etc/os-release
+          printf '%s\n' "$PRETTY_NAME"
+          node --version
+          npm --version
+          docker version --format '{{.Client.Version}} / {{.Server.Version}}'
+          docker compose version
+          npx playwright --version
+          node -e 'const { chromium } = require("@playwright/test"); (async () => { const browser = await chromium.launch(); console.log("Chromium", browser.version()); await browser.close(); })().catch(error => { console.error(error.message); process.exitCode = 1; });'
           npm run wp-env -- run cli --config=.wp-env.test.json wp core version
           npm run wp-env -- run cli --config=.wp-env.test.json php -v
       - if: matrix.classic_theme
@@ -78,7 +96,7 @@ jobs:
         run: |
           mkdir -p test-results
           npm run wp-env -- logs --no-watch --config=.wp-env.test.json > test-results/wp-env.log 2>&1 || true
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
           name: wordpress-${{ matrix.wordpress }}-php-${{ matrix.php }}
@@ -94,8 +112,8 @@ jobs:
       PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
       WP_BASE_URL: http://localhost:8889
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24.18.0
           cache: npm
@@ -103,19 +121,32 @@ jobs:
       - run: npm run package
       - run: npx playwright install --with-deps chromium
       - run: npm run wp-env -- start --config=.wp-env.package.json
+      - name: Record runner, browser and WordPress versions
+        run: |
+          uname -srm
+          . /etc/os-release
+          printf '%s\n' "$PRETTY_NAME"
+          node --version
+          npm --version
+          docker version --format '{{.Client.Version}} / {{.Server.Version}}'
+          docker compose version
+          npx playwright --version
+          node -e 'const { chromium } = require("@playwright/test"); (async () => { const browser = await chromium.launch(); console.log("Chromium", browser.version()); await browser.close(); })().catch(error => { console.error(error.message); process.exitCode = 1; });'
+          npm run wp-env -- run cli --config=.wp-env.package.json wp core version
+          npm run wp-env -- run cli --config=.wp-env.package.json php -v
       - name: Install and verify the packaged plugin
         run: |
           version=$(node -p 'require("./package.json").version')
           npm run wp-env -- run cli --config=.wp-env.package.json wp plugin install "/var/www/html/release-artifact/custom-gutenberg-blocks-${version}.zip" --activate
           npm run wp-env -- run cli --config=.wp-env.package.json wp eval-file /var/www/html/release-tests/grid.php
           npm run wp-env -- run cli --config=.wp-env.package.json wp eval-file /var/www/html/release-tests/featured-content-grid.php
-          npm run test:e2e -- --grep 'native blocks insert, save, reopen, and render on the frontend'
-      - uses: actions/upload-artifact@v4
+          npm run test:e2e -- --grep 'native blocks insert|featured grid editor saves|featured grid visual layout'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: installable-plugin
           path: dist/*.zip
           if-no-files-found: error
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: failure()
         with:
           name: package-smoke-results
