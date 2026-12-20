@@ -33,11 +33,18 @@ if ( ! $entries ) {
 	return;
 }
 
-$groups     = get_featured_grid_groups( $entries, $settings );
-$has_title  = '' !== $settings['sectionHeading'];
-$wrapper    = $has_title ? 'section' : 'div';
-$heading    = $has_title ? 'h3' : 'h2';
-$detailed   = 'detailed' === $settings['cardDetails'];
+$groups    = get_featured_grid_groups( $entries, $settings );
+$has_title = '' !== $settings['sectionHeading'];
+$wrapper   = $has_title ? 'section' : 'div';
+$heading   = $has_title ? 'h3' : 'h2';
+$detailed  = 'detailed' === $settings['cardDetails'];
+
+$wrapper_attributes = array( 'class' => 'vz-featured-grid is-layout-' . $settings['layout'] . ' is-details-' . $settings['cardDetails'] );
+
+if ( $is_preview ) {
+	$wrapper_attributes['data-vz-featured-grid-preview'] = 'articles';
+}
+
 $image_tags = array(
 	'img' => array_fill_keys(
 		array( 'alt', 'class', 'decoding', 'fetchpriority', 'height', 'loading', 'sizes', 'src', 'srcset', 'width' ),
@@ -46,8 +53,8 @@ $image_tags = array(
 );
 ?>
 <?php // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- WordPress escapes the wrapper attributes. ?>
-<<?php echo esc_html( $wrapper ); ?> <?php echo get_block_wrapper_attributes( array( 'class' => 'vz-featured-grid is-layout-' . $settings['layout'] . ' is-details-' . $settings['cardDetails'] ) ); ?>>
-	<?php if ( $has_title || '' !== $settings['sectionDescription'] ) : ?>
+<<?php echo esc_html( $wrapper ); ?> <?php echo get_block_wrapper_attributes( $wrapper_attributes ); ?>>
+	<?php if ( ! $is_preview && ( $has_title || '' !== $settings['sectionDescription'] ) ) : ?>
 		<header class="vz-featured-grid__header">
 			<?php if ( $has_title ) : ?>
 				<h2><?php echo esc_html( $settings['sectionHeading'] ); ?></h2>

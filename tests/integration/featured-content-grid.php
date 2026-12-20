@@ -241,8 +241,17 @@ require_once ABSPATH . 'wp-admin/includes/user.php';
 		}
 		$assert( array() === $content_queries, 'An invalid category should not run a content query.' );
 		$assert( '' === trim( $render( array( 'categoryId' => $empty ) ) ), 'A valid category with no posts rendered public markup.' );
-		$unfiltered = $card_links( $render() );
-		$assert( $unfiltered === $card_links( $render( array( 'categoryId' => 0 ) ) ), 'Omitted category and explicit zero differ.' );
+		// Isolate the ordering assertion from ordinary posts left by prior editor runs.
+		$limit_to_fixtures = static function ( WP_Query $query ) use ( $fixture_posts ): void {
+			$query->set( 'post__in', $fixture_posts );
+		};
+		add_action( 'pre_get_posts', $limit_to_fixtures );
+		try {
+			$unfiltered = $card_links( $render() );
+			$assert( $unfiltered === $card_links( $render( array( 'categoryId' => 0 ) ) ), 'Omitted category and explicit zero differ.' );
+		} finally {
+			remove_action( 'pre_get_posts', $limit_to_fixtures );
+		}
 		$assert( in_array( get_permalink( $restricted['child'] ), $unfiltered, true ), 'Unfiltered render excluded a published post outside the parent category.' );
 
 		$partial = $render( array( 'categoryId' => $alternate ) );
@@ -370,6 +379,7 @@ require_once ABSPATH . 'wp-admin/includes/user.php';
 		$assert( array( 'id', 'title' ) === array_keys( $candidates[0] ) && str_contains( $candidates[0]['title'], '&' ) && str_contains( $candidates[0]['title'], '雪' ), 'The candidate contract must carry only IDs and safely serialized display titles.' );
 		$assert( $candidates[0]['title'] === $xpath( $render( $settings ) )->query( '//article//a' )->item( 0 )->textContent, 'The candidate title did not round-trip to the displayed title.' );
 		$assert( 3 === $preview_dom->query( '//article' )->length && 0 === $preview_dom->query( '//article//a' )->length, 'Core preview lacked cards or contained interactive titles.' );
+		$assert( 1 === $preview_dom->query( '//*[@data-vz-featured-grid-preview="articles"]' )->length && 0 === $preview_dom->query( '//header' )->length, 'Editor preview must expose only the marked article region beside the candidates.' );
 		$assert( $candidates[2]['title'] === trim( $preview_dom->query( '//article/h3' )->item( 0 )->textContent ), 'Featured selection reordered the candidate contract or failed to reorder the preview cards.' );
 		$grid_preview = $preview( $selection + array( 'layout' => 'grid', 'cardDetails' => 'compact' ) )->get_data()['rendered'];
 		$assert( $candidate_dom->item( 0 )->getAttribute( 'data-vz-featured-grid-candidates' ) === $xpath( $grid_preview )->query( '//*[@data-vz-featured-grid-candidates]' )->item( 0 )->getAttribute( 'data-vz-featured-grid-candidates' ), 'Candidate metadata changed with layout or preset.' );
@@ -380,6 +390,7 @@ require_once ABSPATH . 'wp-admin/includes/user.php';
 		$assert( ! str_contains( $preview( $settings, true, 'view' )->get_data()['rendered'], 'data-vz-featured-grid-candidates' ), 'View-context REST render leaked candidate metadata.' );
 		$public = $render( $settings );
 		$assert( 3 === count( $card_links( $public ) ) && ! str_contains( $public, 'data-vz-featured-grid-candidates' ), 'Preview context leaked into a later public render.' );
+		$assert( ! str_contains( $public, 'data-vz-featured-grid-preview' ) && 1 === $xpath( $public )->query( '//header/h2[text()="Latest insights"]' )->length, 'Editor-only markup changed the public header or wrapper.' );
 	} finally {
 		wp_set_current_user( $previous_user );
 		update_option( 'sticky_posts', $was_sticky );
