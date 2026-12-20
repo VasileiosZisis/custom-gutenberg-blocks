@@ -8,6 +8,7 @@ const previewTags = new Set( [
 	'IMG',
 	'P',
 	'SECTION',
+	'SPAN',
 	'TIME',
 ] );
 const imageAttributes = new Set( [

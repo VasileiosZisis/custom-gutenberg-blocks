@@ -121,11 +121,11 @@ export default function Inspector( { attributes, setAttributes, candidates } ) {
 					help={
 						attributes.cardDetails === 'compact'
 							? __(
-									'Shows the featured image when available, category, and linked title.',
+									'Shows the featured image when available, category, title, and Read article link.',
 									'custom-gutenberg-blocks'
 								)
 							: __(
-									'Also shows the publication date and an authored excerpt when available.',
+									'Also shows the publication date and a short excerpt when available.',
 									'custom-gutenberg-blocks'
 								)
 					}

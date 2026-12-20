@@ -71,31 +71,41 @@ $image_tags = array(
 				$featured    = 'primary' === $group_role && 0 === $index;
 				$entry_title = $titles[ $entry->ID ];
 				$label       = get_featured_grid_category_label( $entry, $category );
-				$url         = $is_preview ? '' : get_featured_grid_http_url( get_permalink( $entry ) );
-				$excerpt     = $detailed ? wp_html_excerpt( wp_check_invalid_utf8( $entry->post_excerpt ), 220 ) : '';
+				$url         = get_featured_grid_http_url( get_permalink( $entry ) );
+				$excerpt     = $detailed ? get_featured_grid_excerpt( $entry ) : '';
 				$date        = $detailed ? get_post_datetime( $entry ) : false;
 				?>
 				<article class="vz-featured-grid__card<?php echo $featured ? ' is-featured' : ''; ?>">
 					<?php echo wp_kses( get_featured_grid_image( $entry ), $image_tags ); ?>
-					<?php if ( $featured ) : ?>
-						<p class="vz-featured-grid__indicator"><?php esc_html_e( 'Featured', 'custom-gutenberg-blocks' ); ?></p>
-					<?php endif; ?>
-					<?php if ( '' !== $label ) : ?>
-						<p class="vz-featured-grid__category"><?php echo esc_html( $label ); ?></p>
-					<?php endif; ?>
-					<<?php echo esc_html( $heading ); ?> class="vz-featured-grid__title">
-						<?php if ( '' !== $url ) : ?>
-							<a href="<?php echo esc_url( $url ); ?>"><?php echo esc_html( $entry_title ); ?></a>
-						<?php else : ?>
-							<?php echo esc_html( $entry_title ); ?>
+					<div class="vz-featured-grid__body">
+						<?php if ( $featured ) : ?>
+							<p class="vz-featured-grid__indicator"><?php esc_html_e( 'Featured', 'custom-gutenberg-blocks' ); ?></p>
 						<?php endif; ?>
-					</<?php echo esc_html( $heading ); ?>>
-					<?php if ( $date ) : ?>
-						<time datetime="<?php echo esc_attr( $date->format( DATE_W3C ) ); ?>"><?php echo esc_html( get_the_date( '', $entry ) ); ?></time>
-					<?php endif; ?>
-					<?php if ( '' !== $excerpt ) : ?>
-						<p class="vz-featured-grid__excerpt"><?php echo esc_html( $excerpt ); ?></p>
-					<?php endif; ?>
+						<?php if ( '' !== $label || $date ) : ?>
+							<div class="vz-featured-grid__meta">
+								<?php if ( '' !== $label ) : ?>
+									<p class="vz-featured-grid__category"><?php echo esc_html( $label ); ?></p>
+								<?php endif; ?>
+								<?php if ( $date ) : ?>
+									<time datetime="<?php echo esc_attr( $date->format( DATE_W3C ) ); ?>"><?php echo esc_html( get_the_date( '', $entry ) ); ?></time>
+								<?php endif; ?>
+							</div>
+						<?php endif; ?>
+						<<?php echo esc_html( $heading ); ?> class="vz-featured-grid__title"><?php echo esc_html( $entry_title ); ?></<?php echo esc_html( $heading ); ?>>
+						<?php if ( '' !== $excerpt ) : ?>
+							<p class="vz-featured-grid__excerpt"><?php echo esc_html( $excerpt ); ?></p>
+						<?php endif; ?>
+						<?php if ( '' !== $url && $is_preview ) : ?>
+							<span class="vz-featured-grid__link"><?php esc_html_e( 'Read article', 'custom-gutenberg-blocks' ); ?></span>
+						<?php elseif ( '' !== $url ) : ?>
+							<?php
+							$link_label = __( 'Read article', 'custom-gutenberg-blocks' );
+							/* translators: %1$s: visible link label, %2$s: article title. */
+							$link_name = sprintf( __( '%1$s: %2$s', 'custom-gutenberg-blocks' ), $link_label, $entry_title );
+							?>
+							<a class="vz-featured-grid__link" href="<?php echo esc_url( $url ); ?>" aria-label="<?php echo esc_attr( $link_name ); ?>"><?php echo esc_html( $link_label ); ?></a>
+						<?php endif; ?>
+					</div>
 				</article>
 			<?php endforeach; ?>
 		</div>

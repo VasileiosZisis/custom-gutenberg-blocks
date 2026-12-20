@@ -367,8 +367,10 @@ test( 'featured grid editor saves all settings and matches the public render', a
 				frontend.getByText( 'Plain text & field observations.' )
 			).toBeVisible();
 			await expect(
-				frontend.locator( 'article.is-featured a' )
-			).toHaveText( chosen.title );
+				frontend.locator( 'article.is-featured' ).getByRole( 'link', {
+					name: 'Read article: ' + chosen.title,
+				} )
+			).toHaveText( 'Read article' );
 			await expect( frontend.locator( 'article a' ) ).toHaveCount( 5 );
 			await expect(
 				frontend.locator(

@@ -172,6 +172,83 @@ function get_featured_grid_title( \WP_Post $entry ): string {
 }
 
 /**
+ * Collect stored prose without rendering a block or resolving references.
+ *
+ * @param array $blocks Parsed blocks.
+ * @param int   $depth  Current nesting depth.
+ * @return string Stored HTML fragments from supported blocks.
+ */
+function get_featured_grid_prose( array $blocks, int $depth = 0 ): string {
+	if ( $depth >= 12 ) {
+		return '';
+	}
+
+	$fragments = array();
+	foreach ( $blocks as $parsed ) {
+		if ( in_array( $parsed['blockName'], array( null, 'core/freeform', 'core/paragraph', 'core/heading', 'core/list', 'core/list-item', 'core/quote', 'core/pullquote', 'core/group', 'core/columns', 'core/column' ), true ) ) {
+			$fragments[] = $parsed['innerHTML'];
+			$fragments[] = get_featured_grid_prose( $parsed['innerBlocks'], $depth + 1 );
+		}
+	}
+
+	return implode( "\n", $fragments );
+}
+
+/**
+ * Turn a bounded excerpt source into plain editorial text.
+ *
+ * @param string $html Stored authored excerpt or prose.
+ * @return string Plain text, or an empty string when there is no useful text.
+ */
+function get_featured_grid_excerpt_text( string $html ): string {
+	$html = html_entity_decode( $html, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+	$html = preg_replace( '~<(script|style|iframe|object|video|audio|svg|template|noscript)\b[^>]*>.*?(?:</\1\s*>|\z)~is', '', $html ) ?? '';
+	$html = preg_replace( '~</(?:p|div|li|h[1-6]|blockquote)\s*>|<br\b[^>]*>~i', "\n", $html ) ?? '';
+	$text = wp_strip_all_tags( $html );
+
+	// Match stored shortcode syntax, including tags whose plugin is inactive.
+	if ( preg_match_all( '@\[/?([^<>&/\[\]=\s]+)@', $text, $tags ) ) {
+		$pattern = get_shortcode_regex( array_unique( $tags[1] ) );
+		$text    = preg_replace( '/' . $pattern . '/s', ' ', $text ) ?? '';
+		$text    = preg_replace( '~\[\[?/?[^\[\]\s]+(?:\s+[^\[\]]*)?\]\]?~', ' ', $text ) ?? '';
+	}
+
+	// A bare URL on its own line can be a classic editor embed.
+	$text = preg_replace( '~^\h*https?://\S+\h*$~mi', '', $text ) ?? '';
+	$text = trim( preg_replace( '/[\p{Z}\s]+/u', ' ', $text ) ?? '' );
+
+	if ( ! preg_match( '/[\p{L}\p{N}\p{So}]/u', $text ) ) {
+		return '';
+	}
+	if ( mb_strlen( $text, 'UTF-8' ) <= 220 ) {
+		return $text;
+	}
+
+	$prefix = mb_substr( $text, 0, 219, 'UTF-8' );
+	// Prefer a nearby word break without discarding most of a long word or CJK run.
+	$prefix = preg_replace( '/(?<=\S)\s+\S{1,20}$/u', '', $prefix ) ?? $prefix;
+	return rtrim( $prefix ) . '…';
+}
+
+/**
+ * Prefer authored excerpts and fall back to bounded, unrendered stored prose.
+ *
+ * @param \WP_Post $entry Eligible article already read by the grid query.
+ * @return string Plain-text excerpt.
+ */
+function get_featured_grid_excerpt( \WP_Post $entry ): string {
+	$excerpt = get_featured_grid_excerpt_text( mb_substr( wp_check_invalid_utf8( $entry->post_excerpt ), 0, 32000, 'UTF-8' ) );
+	if ( '' !== $excerpt ) {
+		return $excerpt;
+	}
+
+	$content = mb_substr( wp_check_invalid_utf8( $entry->post_content ), 0, 32000, 'UTF-8' );
+	$parser  = new \WP_Block_Parser();
+
+	return get_featured_grid_excerpt_text( get_featured_grid_prose( $parser->parse( $content ) ) );
+}
+
+/**
  * Prefer the active filter, then the attached category with the lowest term ID.
  *
  * @param \WP_Post     $entry    Eligible post.

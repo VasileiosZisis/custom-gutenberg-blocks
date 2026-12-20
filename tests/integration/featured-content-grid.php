@@ -308,14 +308,88 @@ require_once ABSPATH . 'wp-admin/includes/user.php';
 		$excerpt = $detailed->query( '//p[@class="vz-featured-grid__excerpt"]' );
 		$assert( 1 === $excerpt->length && str_starts_with( $excerpt->item( 0 )->textContent, 'Authored summary' ) && 220 === mb_strlen( $excerpt->item( 0 )->textContent, 'UTF-8' ), 'Authored excerpts were not plain, bounded, and optional.' );
 		$assert( 0 === $detailed->query( '//article//script | //article//strong' )->length && ! str_contains( $excerpt->item( 0 )->textContent, 'excerpt-marker' ), 'Excerpt markup or script content leaked.' );
+		$links = $detailed->query( '//article//a' );
+		$assert( 3 === $links->length && 0 === $detailed->query( '//article//h3/a | //article//a/img' )->length, 'Each card must expose just one article navigation link.' );
+		foreach ( $links as $link ) {
+			$heading = $link->parentNode->getElementsByTagName( 'h3' )->item( 0 );
+			$assert( 'Read article' === $link->textContent && 'Read article: ' . $heading->textContent === $link->getAttribute( 'aria-label' ), 'Accessible navigation labels must identify the article.' );
+		}
 		$compact = $xpath( $render( $settings + array( 'cardDetails' => 'compact' ) ) );
 		$assert( 0 === $compact->query( '//time | //p[@class="vz-featured-grid__excerpt"]' )->length && 1 === $compact->query( '//article/img' )->length && 3 === $compact->query( '//article//a' )->length, 'The compact preset did not preserve images and links while omitting dates and excerpts.' );
-		$assert( 3 === $compact->query( '//article/p[@class="vz-featured-grid__category"]' )->length, 'The compact preset omitted category labels.' );
+		$assert( 3 === $compact->query( '//article//p[@class="vz-featured-grid__category"]' )->length, 'The compact preset omitted category labels.' );
+
+		$fallback_category = $term( 'Stage 5D excerpt fixtures' );
+		$callback_calls    = 0;
+		$callback          = static function () use ( &$callback_calls ): string {
+			++$callback_calls;
+			return 'Unexpected callback output.';
+		};
+		add_shortcode( 'vz_excerpt_probe', $callback );
+		register_block_type( 'vz-blocks/excerpt-probe', array( 'render_callback' => $callback ) );
+		add_filter( 'the_content', $callback );
+
+		try {
+			$authored = $add_post(
+				array(
+					'post_title'    => 'Excerpt precedence',
+					'post_category' => array( $fallback_category ),
+					'post_excerpt'  => '<strong>Authored &amp; preferred.</strong>',
+					'post_content'  => '<p>Automatic text should not replace this.</p>',
+				)
+			);
+			$fallback = $add_post(
+				array(
+					'post_title'    => 'Safe fallback',
+					'post_category' => array( $fallback_category ),
+					'post_excerpt'  => '<p>&nbsp;</p>',
+					'post_content'  => '<!-- wp:group --><div><!-- wp:paragraph --><p>Plan &amp; prepare. 🌿</p><!-- /wp:paragraph --></div><!-- /wp:group -->'
+						. '<p>Classic <em>prose</em>.</p><script>hidden script</script><style>hidden style</style><iframe>hidden frame</iframe>'
+						. '[vz_excerpt_probe]hidden shortcode body[/vz_excerpt_probe] [inactive_shortcode key="value"]'
+						. '<!-- wp:vz-blocks/excerpt-probe --><p>hidden dynamic prose</p><!-- /wp:vz-blocks/excerpt-probe -->'
+						. '<!-- wp:block {"ref":123456} /--><!-- wp:embed --><p>https://example.test/hidden-embed</p><!-- /wp:embed -->'
+						. '<p>https://example.test/classic-embed</p>',
+				)
+			);
+			$empty_prose = $add_post(
+				array(
+					'post_title'    => 'No extractable prose',
+					'post_category' => array( $fallback_category ),
+					'post_content'  => '<!-- wp:block {"ref":123456} /--><!-- wp:shortcode -->[vz_excerpt_probe]<!-- /wp:shortcode --><script>script only</script>',
+				)
+			);
+			$assert( 'Authored & preferred.' === VZ_Blocks\get_featured_grid_excerpt( get_post( $authored ) ), 'Authored excerpt lost precedence or retained markup.' );
+			$assert( 'Plan & prepare. 🌿 Classic prose.' === VZ_Blocks\get_featured_grid_excerpt( get_post( $fallback ) ), 'Automatic excerpt retained unsuitable content or dropped ordinary prose.' );
+			$assert( '' === VZ_Blocks\get_featured_grid_excerpt( get_post( $empty_prose ) ), 'An article without safe prose yielded an excerpt.' );
+			$long_text = VZ_Blocks\get_featured_grid_excerpt_text( str_repeat( '🌿', 221 ) );
+			$assert( 220 === mb_strlen( $long_text, 'UTF-8' ) && 1 === preg_match( '//u', $long_text ), 'Automatic excerpt broke the Unicode character limit.' );
+			$content_queries = array();
+			add_action( 'pre_get_posts', $watch_queries );
+			try {
+				$fallback_settings = array( 'categoryId' => $fallback_category );
+				$fallback_html     = $render( $fallback_settings );
+			} finally {
+				remove_action( 'pre_get_posts', $watch_queries );
+			}
+			$assert( 1 === count( $content_queries ) && 0 === $callback_calls, 'Fallback executed a content callback or introduced another content query.' );
+			$assert( 2 === $xpath( $fallback_html )->query( '//p[@class="vz-featured-grid__excerpt"]' )->length, 'Detailed cards missed safe excerpts or emitted an empty excerpt.' );
+			$assert( ! str_contains( $render( $fallback_settings + array( 'cardDetails' => 'compact' ) ), 'vz-featured-grid__excerpt' ) && 0 === $callback_calls, 'Compact rendering exposed fallback prose or ran a callback.' );
+		} finally {
+			remove_filter( 'the_content', $callback );
+			remove_shortcode( 'vz_excerpt_probe' );
+			unregister_block_type( 'vz-blocks/excerpt-probe' );
+		}
 
 		wp_update_post( array( 'ID' => $tie_high, 'post_title' => '', 'post_content' => 'Article body.' ) );
-		$without_heading = $xpath( $render( $settings + array( 'sectionHeading' => '' ) ) );
-		$assert( 0 === $without_heading->query( '//header' )->length && 3 === $without_heading->query( '//article/h2' )->length, 'The empty heading produced an empty header or skipped a heading level.' );
-		$assert( 1 === $without_heading->query( '//article/h2/a[text()="Untitled post"]' )->length, 'An empty title lacks its translated fallback.' );
+		// Classic themes can supply a title before the plugin's fallback runs.
+		$empty_title = static fn ( string $title, int $id ): string => $tie_high === $id ? '' : $title;
+		add_filter( 'the_title', $empty_title, PHP_INT_MAX, 2 );
+		try {
+			$without_heading = $xpath( $render( $settings + array( 'sectionHeading' => '' ) ) );
+		} finally {
+			remove_filter( 'the_title', $empty_title, PHP_INT_MAX );
+		}
+		$assert( 0 === $without_heading->query( '//header' )->length && 3 === $without_heading->query( '//article//h2' )->length, 'The empty heading produced an empty header or skipped a heading level.' );
+		$assert( 1 === $without_heading->query( '//article//h2[text()="Untitled post"]' )->length, 'An empty title lacks its translated fallback.' );
 		$malicious = $xpath(
 			$render(
 				$settings + array(
@@ -377,10 +451,11 @@ require_once ABSPATH . 'wp-admin/includes/user.php';
 		$assert( 1 === $candidate_dom->length && $candidate_dom->item( 0 )->hasAttribute( 'hidden' ), 'Expected one inert candidate element.' );
 		$assert( $links_for( array_column( $candidates, 'id' ) ) === $card_links( $grid ), 'Core candidate IDs must match the public query order.' );
 		$assert( array( 'id', 'title' ) === array_keys( $candidates[0] ) && str_contains( $candidates[0]['title'], '&' ) && str_contains( $candidates[0]['title'], '雪' ), 'The candidate contract must carry only IDs and safely serialized display titles.' );
-		$assert( $candidates[0]['title'] === $xpath( $render( $settings ) )->query( '//article//a' )->item( 0 )->textContent, 'The candidate title did not round-trip to the displayed title.' );
+		$assert( $candidates[0]['title'] === $xpath( $render( $settings ) )->query( '//article//h3' )->item( 0 )->textContent, 'The candidate title did not round-trip to the displayed title.' );
 		$assert( 3 === $preview_dom->query( '//article' )->length && 0 === $preview_dom->query( '//article//a' )->length, 'Core preview lacked cards or contained interactive titles.' );
+		$assert( 3 === $preview_dom->query( '//article//span[@class="vz-featured-grid__link" and text()="Read article" and not(@tabindex)]' )->length, 'The preview must display a nonfocusable read article treatment.' );
 		$assert( 1 === $preview_dom->query( '//*[@data-vz-featured-grid-preview="articles"]' )->length && 0 === $preview_dom->query( '//header' )->length, 'Editor preview must expose only the marked article region beside the candidates.' );
-		$assert( $candidates[2]['title'] === trim( $preview_dom->query( '//article/h3' )->item( 0 )->textContent ), 'Featured selection reordered the candidate contract or failed to reorder the preview cards.' );
+		$assert( $candidates[2]['title'] === trim( $preview_dom->query( '//article//h3' )->item( 0 )->textContent ), 'Featured selection reordered the candidate contract or failed to reorder the preview cards.' );
 		$grid_preview = $preview( $selection + array( 'layout' => 'grid', 'cardDetails' => 'compact' ) )->get_data()['rendered'];
 		$assert( $candidate_dom->item( 0 )->getAttribute( 'data-vz-featured-grid-candidates' ) === $xpath( $grid_preview )->query( '//*[@data-vz-featured-grid-candidates]' )->item( 0 )->getAttribute( 'data-vz-featured-grid-candidates' ), 'Candidate metadata changed with layout or preset.' );
 		$empty_preview = $preview( array( 'categoryId' => $empty ) )->get_data()['rendered'];
