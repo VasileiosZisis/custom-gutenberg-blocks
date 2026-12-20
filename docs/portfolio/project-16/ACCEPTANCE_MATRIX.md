@@ -2,6 +2,10 @@
 
 Stage 5E used current source, a separate verification ZIP, and isolated Nexora sites. The [QA record](QUALITY_ASSURANCE.md) names the test runs and evidence directory. `PARTIAL` marks specific remaining work. The matrix has no aggregate coverage score.
 
+The [Stage 5F.1R remediation record](SECURITY_REMEDIATION.md) adds evidence
+from the fresh source and installed-package environments. Security and
+workflow conditions are tracked there as release-readiness conditions.
+
 | ID | Requirement | Test and environment | Result | Evidence and limitations |
 | --- | --- | --- | --- | --- |
 | AC01 | Registration and inserter availability | PHP registration fixture and editor save/reopen, source and ZIP | PASS | `tests/integration/featured-content-grid.php`, Chromium browser logs |

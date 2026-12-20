@@ -1,5 +1,10 @@
 # Stage 5F.1 outstanding conditions
 
+The [Stage 5F.1R remediation record](SECURITY_REMEDIATION.md) supersedes
+the dependency proposals below and records the additional upstream findings
+and current host Composer status. The assisted accessibility checks below
+remain open.
+
 **READY WITH CONDITIONS.** The runtime and accepted design remain frozen. Native desktop 200% zoom and public keyboard checks passed on the live featured demo and an isolated compact uniform comparison. Practical screen-reader and manual Gutenberg keyboard checks remain for the owner. The scoped development dependency decision and the host Composer update require separate authorization.
 
 ## Audit and exposure

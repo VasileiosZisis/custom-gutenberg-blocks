@@ -1,5 +1,8 @@
 # Stage 5E quality assurance
 
+The [Stage 5F.1R remediation record](SECURITY_REMEDIATION.md) records the
+post-remediation regression runs and separately retained verification ZIP.
+
 The [Stage 5F.1 outstanding conditions](OUTSTANDING_CONDITIONS.md) record the subsequent native desktop zoom and keyboard checks, dependency review, and remaining assisted verification.
 
 Stage 5E added coverage without changing block source, the accepted supporting-card design, or the plugin version. The [acceptance matrix](ACCEPTANCE_MATRIX.md) maps the 24 approved criteria to test evidence. The [security assessment](SECURITY_ASSESSMENT.md) records dependency exposure and follow-up for release preparation.

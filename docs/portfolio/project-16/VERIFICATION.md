@@ -1,5 +1,9 @@
 # Stage 5D verification
 
+The [Stage 5F.1R verification ZIP](SECURITY_REMEDIATION.md#verification-zip-and-distributed-exposure)
+reproduced the 37 runtime files from the Stage 5E artifact after the tooling
+change.
+
 See the [Stage 5E quality assurance record](QUALITY_ASSURANCE.md) for the
 expanded automated checks and the [acceptance matrix](ACCEPTANCE_MATRIX.md)
 for requirements traceability.
