@@ -1,14 +1,27 @@
 .wp-block-vz-blocks-featured-content-grid {
 
+	&:not(.vz-featured-grid) {
+		container: vz-featured-grid-editor / inline-size;
+	}
+
 	.vz-featured-grid-editor-header {
 		display: grid;
 		gap: 0.5rem;
-		margin-block-end: 1rem;
+		margin-block-end: 1.5rem;
 	}
 
 	.vz-featured-grid-editor-heading {
-		font-size: 1.5em;
+		color: var(--vz-fcg-text);
+		font-size: var(--vz-fcg-heading-size);
 		font-weight: 600;
+		letter-spacing: -0.035em;
+		line-height: 1.12;
+	}
+
+	.vz-featured-grid-editor-description {
+		color: var(--vz-fcg-muted);
+		font-size: 1rem;
+		line-height: 1.55;
 	}
 
 	.vz-featured-grid-editor-heading:focus-visible,
@@ -26,6 +39,10 @@
 
 	.vz-featured-grid-editor-preview {
 		min-inline-size: 0;
+
+		.vz-featured-grid {
+			margin: 0;
+		}
 	}
 }
 
