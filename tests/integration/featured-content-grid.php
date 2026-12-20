@@ -71,6 +71,27 @@ require_once ABSPATH . 'wp-admin/includes/user.php';
 	);
 	$assert( str_repeat( $unicode, 60 ) === $text['sectionHeading'] && str_repeat( $unicode, 150 ) === $text['sectionDescription'], 'Unicode text was truncated at the wrong boundary.' );
 	$assert( 'Latest insights' === VZ_Blocks\get_featured_grid_settings( array( 'sectionHeading' => "\xFF" ) )['sectionHeading'], 'Invalid UTF-8 did not fall back.' );
+	$unexpected = array(
+		'categoryId'         => (object) array( 'id' => 1 ),
+		'featuredPostId'     => array( 1 ),
+		'order'              => true,
+		'layout'             => array( 'grid' ),
+		'sectionDescription' => "\xFE",
+		'obsolete'           => 'ignored',
+	);
+	$expected   = array_replace( $defaults, array( 'categoryId' => null ) );
+	$normalized = VZ_Blocks\get_featured_grid_settings( $unexpected );
+	ksort( $expected );
+	ksort( $normalized );
+	$assert( $expected === $normalized, 'Unexpected attribute types or obsolete keys escaped normalization.' );
+	$valid = array(
+		'order'          => 'asc',
+		'featuredMode'   => 'manual',
+		'featuredPostId' => PHP_INT_MAX,
+		'layout'         => 'grid',
+		'cardDetails'    => 'compact',
+	);
+	$assert( $valid + $defaults === VZ_Blocks\get_featured_grid_settings( $valid ), 'The valid settings and positive ID must survive normalization.' );
 
 	$fixture_posts = array();
 	$fixture_terms = array();
@@ -164,9 +185,19 @@ require_once ABSPATH . 'wp-admin/includes/user.php';
 		foreach (
 			array(
 				'draft'     => array( 'post_status' => 'draft' ),
+				'pending'   => array( 'post_status' => 'pending' ),
 				'private'   => array( 'post_status' => 'private' ),
+				'future'    => array(
+					'post_status' => 'future',
+					'post_date'   => '2099-12-09 10:00:00',
+				),
+				'trashed'   => array( 'post_status' => 'trash' ),
 				'protected' => array( 'post_password' => 'fixture-only' ),
 				'page'      => array( 'post_type' => 'page' ),
+				'media'     => array(
+					'post_type'      => 'attachment',
+					'post_mime_type' => 'image/jpeg',
+				),
 				'custom'    => array( 'post_type' => 'vz_featured_fixture' ),
 				'child'     => array( 'post_category' => array( $child ) ),
 			) as $label => $data
@@ -215,6 +246,20 @@ require_once ABSPATH . 'wp-admin/includes/user.php';
 			$layout = $xpath( $html );
 			$assert( 3 === $layout->query( '//div[@class="vz-featured-grid__primary"]/article' )->length && $count - 3 === $layout->query( '//div[@class="vz-featured-grid__cards"]/article' )->length, 'Incorrect primary and secondary layout grouping.' );
 			$assert( 1 === $layout->query( '//p[@class="vz-featured-grid__indicator"]' )->length, 'Automatic featured indicator missing or duplicated.' );
+			foreach ( array(
+				'asc'  => array_reverse( $queryset ),
+				'desc' => $queryset,
+			) as $order => $ordered ) {
+				$bounded  = array_slice( $ordered, 0, $count );
+				$selected = array_pop( $bounded );
+				array_unshift( $bounded, $selected );
+				$manual = $options + array(
+					'order'          => $order,
+					'featuredMode'   => 'manual',
+					'featuredPostId' => $selected,
+				);
+				$assert( $links_for( $bounded ) === $card_links( $render( $manual ) ), 'Manual promotion changed membership, duplicated a card, or changed the other cards’ order.' );
+			}
 		}
 
 		$assert( $links_for( array_slice( $queryset, 0, 3 ) ) === $card_links( $render( $settings + array( 'postsPerPage' => 4 ) ) ), 'Unsupported count failed to fall back during rendering.' );
@@ -233,7 +278,7 @@ require_once ABSPATH . 'wp-admin/includes/user.php';
 		$content_queries = array();
 		add_action( 'pre_get_posts', $watch_queries );
 		try {
-			foreach ( array( $deleted, -1, null, false, '0', 'invalid', array(), 1.5 ) as $invalid_category ) {
+			foreach ( array( $deleted, -1, null, false, '0', 'invalid', array(), 1.5, PHP_INT_MAX ) as $invalid_category ) {
 				$assert( '' === trim( $render( array( 'categoryId' => $invalid_category ) ) ), 'An invalid stored category widened the public query.' );
 			}
 		} finally {
@@ -360,17 +405,36 @@ require_once ABSPATH . 'wp-admin/includes/user.php';
 			$assert( 'Authored & preferred.' === VZ_Blocks\get_featured_grid_excerpt( get_post( $authored ) ), 'Authored excerpt lost precedence or retained markup.' );
 			$assert( 'Plan & prepare. 🌿 Classic prose.' === VZ_Blocks\get_featured_grid_excerpt( get_post( $fallback ) ), 'Automatic excerpt retained unsuitable content or dropped ordinary prose.' );
 			$assert( '' === VZ_Blocks\get_featured_grid_excerpt( get_post( $empty_prose ) ), 'An article without safe prose yielded an excerpt.' );
+			$prose               = clone get_post( $empty_prose );
+			$prose->post_excerpt = " \n\t ";
+			$prose->post_content = '<p>Résumé&nbsp;🌿 e&#769;.</p>&lt;style&gt;omit style&lt;/style&gt;'
+				. '[outer]omit outer [inner]omit inner[/inner][/outer]'
+				. '<!-- wp:unknown/prose --><p>omit unknown block</p><!-- /wp:unknown/prose -->'
+				. '<!-- wp:paragraph <p>incomplete delimiter</p>';
+			$assert( "Résumé 🌿 e\u{0301}." === VZ_Blocks\get_featured_grid_excerpt( $prose ), 'Unexpected encoded markup, unsupported prose, or nested shortcode text survived cleanup.' );
+			$prose->post_content = '<p>Start here.</p>' . str_repeat( '<!-- wp:group --><div>', 12 ) . '<!-- wp:paragraph --><p>Too deep.</p><!-- /wp:paragraph -->' . str_repeat( '</div><!-- /wp:group -->', 12 );
+			$assert( 'Start here.' === VZ_Blocks\get_featured_grid_excerpt( $prose ), 'The block traversal exceeded its depth limit.' );
+			$prose->post_content = str_repeat( ' ', 32000 ) . '<p>Outside the scan limit.</p>';
+			$assert( '' === VZ_Blocks\get_featured_grid_excerpt( $prose ), 'The excerpt scanned past its source limit.' );
 			$long_text = VZ_Blocks\get_featured_grid_excerpt_text( str_repeat( '🌿', 221 ) );
 			$assert( 220 === mb_strlen( $long_text, 'UTF-8' ) && 1 === preg_match( '//u', $long_text ), 'Automatic excerpt broke the Unicode character limit.' );
 			$content_queries = array();
+			$http_calls      = 0;
+			$prevent_http    = static function () use ( &$http_calls ): WP_Error {
+				++$http_calls;
+				return new WP_Error( 'fixture_external_request' );
+			};
 			add_action( 'pre_get_posts', $watch_queries );
+			add_filter( 'pre_http_request', $prevent_http );
 			try {
 				$fallback_settings = array( 'categoryId' => $fallback_category );
 				$fallback_html     = $render( $fallback_settings );
 			} finally {
+				remove_filter( 'pre_http_request', $prevent_http );
 				remove_action( 'pre_get_posts', $watch_queries );
 			}
 			$assert( 1 === count( $content_queries ) && 0 === $callback_calls, 'Fallback executed a content callback or introduced another content query.' );
+			$assert( 0 === $http_calls, 'Excerpt rendering attempted an external HTTP request.' );
 			$assert( 2 === $xpath( $fallback_html )->query( '//p[@class="vz-featured-grid__excerpt"]' )->length, 'Detailed cards missed safe excerpts or emitted an empty excerpt.' );
 			$assert( ! str_contains( $render( $fallback_settings + array( 'cardDetails' => 'compact' ) ), 'vz-featured-grid__excerpt' ) && 0 === $callback_calls, 'Compact rendering exposed fallback prose or ran a callback.' );
 		} finally {
@@ -409,8 +473,81 @@ require_once ABSPATH . 'wp-admin/includes/user.php';
 		} finally {
 			remove_filter( 'post_link', $bad_link, 10 );
 		}
-		$multiple = $xpath( do_blocks( $markup( $settings ) . $markup( array( 'categoryId' => $alternate, 'layout' => 'grid', 'postsPerPage' => 5 ) ) ) );
+		$content_queries = array();
+		add_action( 'pre_get_posts', $watch_queries );
+		try {
+			$multiple = $xpath(
+				do_blocks(
+					$markup( $settings ) . $markup(
+						array(
+							'categoryId'   => $alternate,
+							'layout'       => 'grid',
+							'postsPerPage' => 5,
+						)
+					)
+				)
+			);
+		} finally {
+			remove_action( 'pre_get_posts', $watch_queries );
+		}
 		$assert( 2 === $multiple->query( '//section' )->length && 8 === $multiple->query( '//article' )->length, 'Multiple block instances did not keep independent settings.' );
+		$assert( array( 3, 5 ) === array_map( static fn ( WP_Query $query ): int => $query->get( 'posts_per_page' ), $content_queries ), 'Each instance must use one independently bounded query.' );
+		$assert( $main === $GLOBALS['wp_query'] && $prior_main === $main->posts && $prior_post === ( $GLOBALS['post'] ?? null ), 'Multiple instances changed global query or post state.' );
+
+		$updates     = $term( 'Stage 5E dynamic updates' );
+		$article     = $add_post(
+			array(
+				'post_title'    => 'Original report',
+				'post_category' => array( $updates ),
+			)
+		);
+		$update_host = $add_post(
+			array(
+				'post_type'    => 'page',
+				'post_title'   => 'Dynamic fixture host',
+				'post_content' => $markup( array( 'categoryId' => $updates ) ),
+			)
+		);
+		$host_state  = static function () use ( $update_host ): array {
+			$stored = get_post( $update_host );
+			return array( hash( 'sha256', $stored->post_content ), $stored->post_modified_gmt );
+		};
+		$state       = $host_state();
+		$render_host = static fn (): string => do_blocks( get_post( $update_host )->post_content );
+		$assert( $links_for( array( $article ) ) === $card_links( $render_host() ), 'The saved host did not render its initial article.' );
+		$new_article = $add_post(
+			array(
+				'post_title'    => 'New report',
+				'post_category' => array( $updates ),
+				'post_status'   => 'draft',
+			)
+		);
+		wp_update_post(
+			array(
+				'ID'          => $new_article,
+				'post_status' => 'publish',
+			)
+		);
+		$assert( $links_for( array( $new_article, $article ) ) === $card_links( $render_host() ), 'A newly published article did not take its deterministic position.' );
+		wp_update_post(
+			array(
+				'ID'           => $new_article,
+				'post_title'   => 'Updated report',
+				'post_excerpt' => 'Updated summary.',
+			)
+		);
+		set_post_thumbnail( $new_article, $attachment );
+		$updated = $xpath( $render_host() );
+		$assert( 1 === $updated->query( '//article//h3[text()="Updated report"]' )->length && 1 === $updated->query( '//article//p[text()="Updated summary."]' )->length && 1 === $updated->query( '//article/img' )->length, 'An article title, excerpt, or image edit was not visible on the saved host.' );
+		wp_set_post_categories( $new_article, array( $alternate ) );
+		$assert( $links_for( array( $article ) ) === $card_links( $render_host() ), 'Reassigning the category did not remove the article.' );
+		wp_update_post(
+			array(
+				'ID'          => $article,
+				'post_status' => 'draft',
+			)
+		);
+		$assert( '' === trim( $render_host() ) && $state === $host_state(), 'Unpublishing did not empty the block or the host was inadvertently changed.' );
 
 		foreach ( array( 'author', 'subscriber' ) as $user_role ) {
 			$user_id = wp_insert_user(

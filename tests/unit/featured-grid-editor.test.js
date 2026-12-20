@@ -95,6 +95,15 @@ describe( 'Featured Content Grid response payload', () => {
 		).toHaveLength( 2 );
 	} );
 
+	it.each( [ null, {}, { id: 8 }, { title: 'Title' } ] )(
+		'rejects a candidate with missing required fields (%j)',
+		( candidate ) => {
+			expect( () =>
+				parseCandidates( JSON.stringify( [ candidate ] ), 3 )
+			).toThrow( 'Invalid preview candidate.' );
+		}
+	);
+
 	it( 'enforces the requested limit and the seven-article maximum', () => {
 		const records = Array.from( { length: 8 }, ( _, index ) => ( {
 			id: index + 1,
@@ -170,6 +179,22 @@ describe( 'Featured Content Grid request identity', () => {
 			method: 'POST',
 			data: { attributes: { categoryId: 21, postsPerPage: 5 } },
 		} );
+	} );
+
+	it( 'keeps the host and stored manual selection when requesting a uniform preview', () => {
+		const attributes = {
+			...settings,
+			layout: 'grid',
+			featuredMode: 'manual',
+			featuredPostId: 31,
+		};
+		const first = getPreviewRequest( 901, attributes );
+		const second = getPreviewRequest( 902, attributes );
+		const parameters = new URLSearchParams( first.path.split( '?' )[ 1 ] );
+		expect( parameters.get( 'post_id' ) ).toBe( '901' );
+		expect( second.path ).toContain( 'post_id=902' );
+		expect( first.data.attributes ).toEqual( attributes );
+		expect( second.data ).toEqual( first.data );
 	} );
 } );
 
