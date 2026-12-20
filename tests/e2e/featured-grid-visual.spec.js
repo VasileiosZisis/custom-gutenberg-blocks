@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 const block = '.wp-block-vz-blocks-featured-content-grid.vz-featured-grid';
@@ -18,6 +19,7 @@ const cases = [
 test( 'featured grid visual layout follows the measured container and keeps navigation accessible', async ( {
 	page,
 	browser,
+	browserName,
 }, testInfo ) => {
 	await page.goto( '/wp-login.php' );
 	const username = page.locator( '#user_login' );
@@ -38,6 +40,23 @@ test( 'featured grid visual layout follows the measured container and keeps navi
 		const unique = Date.now();
 		const create = ( endpoint, data ) =>
 			apiFetch( { path: '/wp/v2/' + endpoint, method: 'POST', data } );
+		const image = document.createElement( 'canvas' );
+		image.width = 480;
+		image.height = 270;
+		const drawing = image.getContext( '2d' );
+		drawing.fillStyle = '#246b57';
+		drawing.fillRect( 0, 0, image.width, image.height );
+		const imageFile = await new Promise( ( resolve ) =>
+			image.toBlob( resolve )
+		);
+		const form = new FormData();
+		form.append( 'file', imageFile, 'visual-fixture-' + unique + '.png' );
+		form.append( 'alt_text', 'Editorial fixture image' );
+		const media = await apiFetch( {
+			path: '/wp/v2/media',
+			method: 'POST',
+			body: form,
+		} );
 		const terms = new Map();
 		for ( const size of [ 0, 1, 2, 4, 7 ] ) {
 			const term = await create( 'categories', {
@@ -66,6 +85,7 @@ test( 'featured grid visual layout follows the measured container and keeps navi
 				status: 'publish',
 				date: '2025-02-0' + index + 'T12:00:00',
 				categories,
+				featured_media: index >= 5 ? media.id : 0,
 			} );
 			posts.push( post.id );
 		}
@@ -100,6 +120,7 @@ test( 'featured grid visual layout follows the measured container and keeps navi
 			link: host.link,
 			posts,
 			categories: [ ...terms.values() ],
+			media: media.id,
 		};
 	}, cases );
 
@@ -132,7 +153,7 @@ test( 'featured grid visual layout follows the measured container and keeps navi
 		`,
 		} );
 
-		for ( const width of [ 599, 600, 899, 900, 1100 ] ) {
+		for ( const width of [ 599, 600, 899, 900, 1040, 1160 ] ) {
 			await frontend.evaluate( ( size ) => {
 				document.documentElement.style.setProperty(
 					'--stage-5d-width',
@@ -187,8 +208,48 @@ test( 'featured grid visual layout follows the measured container and keeps navi
 								primary?.nextElementSibling?.querySelectorAll(
 									'article'
 								).length || 0,
-							imageCount:
-								element.querySelectorAll( 'img' ).length,
+							images: cards.flatMap( ( card ) => {
+								const image = card.querySelector( 'img' );
+								if ( ! image ) {
+									return [];
+								}
+								const imageBounds =
+									image.getBoundingClientRect();
+								const metadata = card.querySelector(
+									'.vz-featured-grid__meta'
+								);
+								const body = card.querySelector(
+									'.vz-featured-grid__body'
+								);
+								const style = window.getComputedStyle( card );
+								const photoStyle =
+									window.getComputedStyle( image );
+								return [
+									{
+										horizontal:
+											card.parentElement === primary &&
+											! card.classList.contains(
+												'is-featured'
+											),
+										height: imageBounds.height,
+										aspectRatio: photoStyle.aspectRatio,
+										objectFit: photoStyle.objectFit,
+										alignment:
+											metadata.getBoundingClientRect()
+												.top - imageBounds.top,
+										gap:
+											body.getBoundingClientRect().left -
+											imageBounds.right,
+										padding: parseFloat( style.paddingTop ),
+										radius: parseFloat(
+											window.getComputedStyle( image )
+												.borderTopLeftRadius
+										),
+										width: imageBounds.width,
+										textWidth: box( body ).width,
+									},
+								];
+							} ),
 						};
 					} )
 				);
@@ -209,7 +270,36 @@ test( 'featured grid visual layout follows the measured container and keeps navi
 					isUniform ? 0 : Math.max( 0, articleCount - 3 )
 				);
 				expect( entry.overflow ).toBe( false );
-				expect( entry.imageCount ).toBe( 0 );
+				expect( entry.images ).toHaveLength(
+					Math.min(
+						articleCount,
+						Math.max( 0, ( definition.term ?? 7 ) - 4 )
+					)
+				);
+				for ( const photo of entry.images ) {
+					const horizontal = width >= 900 && photo.horizontal;
+					const ratio = horizontal ? 4 / 3 : 16 / 9;
+					expect( photo.aspectRatio ).toBe(
+						horizontal ? '4 / 3' : '16 / 9'
+					);
+					expect( photo.objectFit ).toBe( 'cover' );
+					// Engines round each dimension of the replaced image independently.
+					expect(
+						Math.abs( photo.height - photo.width / ratio )
+					).toBeLessThanOrEqual( 1.5 );
+					if ( horizontal ) {
+						expect( photo.alignment ).toBeCloseTo( 0, 0 );
+						expect( photo.gap ).toBeCloseTo( 16, 0 );
+						expect( photo.padding ).toBe( 24 );
+						expect( photo.radius ).toBe( 8 );
+						expect( photo.textWidth ).toBeGreaterThanOrEqual( 175 );
+						const share =
+							photo.width /
+							( photo.width + photo.textWidth + photo.gap );
+						expect( share ).toBeGreaterThan( 0.349 );
+						expect( share ).toBeLessThan( 0.381 );
+					}
+				}
 				for ( const [ index, card ] of entry.cards.entries() ) {
 					for ( const other of entry.cards.slice( index + 1 ) ) {
 						expect(
@@ -246,6 +336,22 @@ test( 'featured grid visual layout follows the measured container and keeps navi
 				}
 			}
 		}
+		const scan = async ( targets, name ) => {
+			const builder = new AxeBuilder( { page: frontend } );
+			for ( const target of targets ) {
+				builder.include( target );
+			}
+			const { violations } = await builder.analyze();
+			await testInfo.attach( name, {
+				body: JSON.stringify( violations ),
+				contentType: 'application/json',
+			} );
+			expect( violations ).toEqual( [] );
+		};
+		await scan(
+			[ '.featured-3 ' + block, '.grid-3 ' + block, '.grid-5 ' + block ],
+			'desktop-axe'
+		);
 
 		await widthFixture.evaluate( ( element ) => element.remove() );
 		await frontend.setViewportSize( { width: 320, height: 900 } );
@@ -269,6 +375,10 @@ test( 'featured grid visual layout follows the measured container and keeps navi
 		expect( mobile.container ).toBeGreaterThan( 160 );
 		expect( mobile.container ).toBeLessThanOrEqual( 320 );
 		expect( mobile.tracks ).toBe( 1 );
+		await scan(
+			[ '.featured-3 ' + block, '.grid-3 ' + block ],
+			'mobile-axe'
+		);
 		await expect(
 			frontend.locator( '.featured-7 ' + block ).getByRole( 'heading', {
 				name: /^Long unbroken Strategy/,
@@ -297,12 +407,68 @@ test( 'featured grid visual layout follows the measured container and keeps navi
 		const articleLinks = detailed.getByRole( 'link', {
 			name: /^Read article:/,
 		} );
-		await articleLinks.nth( 0 ).focus();
-		await frontend.keyboard.press( 'Tab' );
-		await expect( articleLinks.nth( 1 ) ).toBeFocused();
+		expect(
+			await articleLinks.evaluateAll( ( links ) =>
+				links.map( ( link ) => link.tabIndex )
+			)
+		).toEqual( [ 0, 0, 0 ] );
+		if ( browserName === 'webkit' && process.platform === 'win32' ) {
+			// Confirmed on plain native anchors in this engine and OS combination.
+			testInfo.annotations.push( {
+				type: 'coverage limitation',
+				description:
+					'Windows Playwright WebKit skips native links with Tab and Alt+Tab. Sequential link focus is covered in Chromium and Firefox.',
+			} );
+			await articleLinks.nth( 1 ).focus();
+			await expect( articleLinks.nth( 1 ) ).toBeFocused();
+		} else {
+			await articleLinks.nth( 0 ).focus();
+			await frontend.keyboard.press(
+				browserName === 'webkit' ? 'Alt+Tab' : 'Tab'
+			);
+			await expect( articleLinks.nth( 1 ) ).toBeFocused();
+			expect(
+				await articleLinks
+					.nth( 1 )
+					.evaluate(
+						( link ) => window.getComputedStyle( link ).outlineStyle
+					)
+			).toBe( 'solid' );
+		}
+		const spacing = await frontend.addStyleTag( {
+			content: `
+			html { font-size: 125% !important; }
+			.vz-featured-grid * { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }
+			.vz-featured-grid p { margin-block-end: 2em !important; }
+		`,
+		} );
+		await expect( articleLinks ).toHaveCount( 3 );
+		expect(
+			await detailed.evaluate( ( el ) => {
+				return (
+					el.scrollWidth <= el.clientWidth + 1 &&
+					[ ...el.querySelectorAll( 'article' ) ].every( ( card ) => {
+						return (
+							card.scrollWidth <= card.clientWidth + 1 &&
+							[ ...card.querySelectorAll( 'p, h3, a' ) ].every(
+								( text ) =>
+									text.scrollHeight <= text.clientHeight + 1
+							)
+						);
+					} )
+				);
+			} )
+		).toBe( true );
+		await spacing.evaluate( ( style ) => style.remove() );
+		await frontend.emulateMedia( {
+			reducedMotion: 'reduce',
+			forcedColors: 'active',
+		} );
+		await articleLinks.first().focus();
+		await expect( articleLinks.first() ).toBeFocused();
 		expect(
 			await articleLinks
-				.nth( 1 )
+				.first()
 				.evaluate(
 					( link ) => window.getComputedStyle( link ).outlineStyle
 				)
@@ -334,6 +500,21 @@ test( 'featured grid visual layout follows the measured container and keeps navi
 		await expect(
 			preview.locator( 'article span.vz-featured-grid__link' )
 		).toHaveCount( 3 );
+		const editorTarget = '.featured-3 .vz-featured-grid-editor-preview';
+		const { violations: previewViolations } = await new AxeBuilder( {
+			page,
+		} )
+			.include(
+				( await iframe.count() )
+					? [ 'iframe[name="editor-canvas"]', editorTarget ]
+					: editorTarget
+			)
+			.analyze();
+		await testInfo.attach( 'editor-axe', {
+			body: JSON.stringify( previewViolations ),
+			contentType: 'application/json',
+		} );
+		expect( previewViolations ).toEqual( [] );
 		await expect(
 			editor
 				.locator( '.featured-3' )
@@ -359,6 +540,7 @@ test( 'featured grid visual layout follows the measured container and keeps navi
 				remove( 'pages/' + records.host ),
 				...records.posts.map( ( id ) => remove( 'posts/' + id ) ),
 			] );
+			await remove( 'media/' + records.media );
 			await Promise.all(
 				records.categories.map( ( id ) => remove( 'categories/' + id ) )
 			);

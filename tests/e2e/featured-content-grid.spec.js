@@ -59,11 +59,16 @@ async function canvas( page ) {
 
 async function insertFeaturedGrid( page ) {
 	const patterns = page.getByRole( 'dialog', { name: 'Choose a pattern' } );
-	if ( await patterns.isVisible() ) {
-		await patterns
-			.getByRole( 'button', { name: 'Close', exact: true } )
-			.click();
-	}
+	// Core can open the starter pattern dialog after the inserter is ready.
+	await page.addLocatorHandler(
+		patterns,
+		async () => {
+			await patterns
+				.getByRole( 'button', { name: 'Close', exact: true } )
+				.click();
+		},
+		{ times: 1 }
+	);
 	const inserter = page.getByRole( 'button', {
 		name: 'Block Inserter',
 		exact: true,
@@ -385,6 +390,174 @@ test( 'featured grid editor saves all settings and matches the public render', a
 	}
 } );
 
+test( 'featured grid supports native undo, redo, duplication and removal', async ( {
+	page,
+} ) => {
+	await loginAndOpen( page );
+	const fixture = await seedArticles( page );
+	const exceptions = [];
+	page.on( 'pageerror', ( error ) => exceptions.push( error.message ) );
+	try {
+		await insertFeaturedGrid( page );
+		const surface = await canvas( page );
+		const grid = surface
+			.locator( '[data-block].wp-block-vz-blocks-featured-content-grid' )
+			.first();
+		const preview = grid.locator( '.vz-featured-grid-editor-preview' );
+		const articles = preview.locator( 'article' );
+		const firstTitle = articles.first().locator( 'h3' );
+		const category = page.getByLabel( 'Category', { exact: true } );
+		const count = page.getByLabel( 'Article count', { exact: true } );
+		const order = page.getByLabel( 'Sort order', { exact: true } );
+		const layout = page.getByLabel( 'Layout', { exact: true } );
+		const preset = page.getByLabel( 'Card details', { exact: true } );
+		const chosen = fixture.posts[ 2 ];
+		const undo = page.getByRole( 'button', { name: 'Undo', exact: true } );
+		const redo = page.getByRole( 'button', { name: 'Redo', exact: true } );
+		const checkChange = async (
+			key,
+			before,
+			after,
+			change,
+			checkPreview
+		) => {
+			const read = async () =>
+				( await getBlocks( page ) )[ 0 ].attributes[ key ];
+			await change();
+			await expect.poll( read ).toBe( after );
+			await checkPreview( after );
+			await undo.click();
+			await expect.poll( read ).toBe( before );
+			await checkPreview( before );
+			await redo.click();
+			await expect.poll( read ).toBe( after );
+			await checkPreview( after );
+		};
+
+		// Core can group consecutive changes to the same control in one history entry.
+		await checkChange(
+			'categoryId',
+			0,
+			fixture.main,
+			() => category.selectOption( String( fixture.main ) ),
+			async ( term ) => {
+				await expect( category ).toHaveValue( String( term ) );
+				if ( term ) {
+					await expect( firstTitle ).toHaveText(
+						fixture.posts[ 4 ].title
+					);
+				} else {
+					await expect( articles ).toHaveCount( 3 );
+				}
+			}
+		);
+		await checkChange(
+			'postsPerPage',
+			3,
+			5,
+			() => count.selectOption( '5' ),
+			( size ) => expect( articles ).toHaveCount( size )
+		);
+		await checkChange(
+			'order',
+			'desc',
+			'asc',
+			() => order.selectOption( 'asc' ),
+			( sort ) =>
+				expect( firstTitle ).toHaveText(
+					fixture.posts[ sort === 'asc' ? 0 : 4 ].title
+				)
+		);
+		await page.getByRole( 'radio', { name: 'Manual selection' } ).check();
+		const featured = page.getByLabel( 'Eligible article', { exact: true } );
+		await expect( featured ).toBeEnabled();
+		await checkChange(
+			'featuredPostId',
+			0,
+			chosen.id,
+			() => featured.selectOption( String( chosen.id ) ),
+			async ( id ) => {
+				await expect( featured ).toHaveValue( String( id ) );
+				await expect( firstTitle ).toHaveText(
+					id ? chosen.title : fixture.posts[ 0 ].title
+				);
+			}
+		);
+		await checkChange(
+			'layout',
+			'featured',
+			'grid',
+			() => layout.selectOption( 'grid' ),
+			async ( value ) => {
+				await expect(
+					preview.locator( '.is-layout-' + value )
+				).toHaveCount( 1 );
+				if ( value === 'featured' ) {
+					await expect( featured ).toHaveValue( String( chosen.id ) );
+				}
+			}
+		);
+		await checkChange(
+			'cardDetails',
+			'detailed',
+			'compact',
+			() => preset.selectOption( 'compact' ),
+			( value ) =>
+				expect( preview.locator( 'time' ) ).toHaveCount(
+					value === 'compact' ? 0 : 5
+				)
+		);
+		const heading = grid.getByRole( 'textbox', {
+			name: 'Section heading',
+		} );
+		await checkChange(
+			'sectionHeading',
+			'Latest insights',
+			'',
+			() => heading.fill( '' ),
+			async ( value ) => {
+				await expect( heading ).toHaveValue( value );
+				await expect(
+					articles.first().locator( value ? 'h3' : 'h2' )
+				).toHaveCount( 1 );
+			}
+		);
+
+		await page.evaluate( () => {
+			const storeName = 'core/block-editor';
+			const { data } = window.wp;
+			const [ original ] = data.select( storeName ).getBlocks();
+			data.dispatch( storeName ).duplicateBlocks( [ original.clientId ] );
+		} );
+		await expect
+			.poll( async () => ( await getBlocks( page ) ).length )
+			.toBe( 2 );
+		const [ original, duplicate ] = await getBlocks( page );
+		expect( duplicate.attributes ).toEqual( original.attributes );
+		await updateGrid( page, 1, { layout: 'featured', postsPerPage: 3 } );
+		await expect( articles ).toHaveCount( 5 );
+		const copy = surface
+			.locator( '[data-block].wp-block-vz-blocks-featured-content-grid' )
+			.nth( 1 );
+		await expect( copy.locator( 'article' ) ).toHaveCount( 3 );
+		await expect( copy.locator( 'article.is-featured h2' ) ).toHaveText(
+			chosen.title
+		);
+		await page.evaluate(
+			( id ) =>
+				window.wp.data
+					.dispatch( 'core/block-editor' )
+					.removeBlocks( [ id ] ),
+			duplicate.clientId
+		);
+		await expect( copy ).toHaveCount( 0 );
+		await expect( articles ).toHaveCount( 5 );
+		expect( exceptions ).toEqual( [] );
+	} finally {
+		await cleanFixtures( page, fixture );
+	}
+} );
+
 test( 'featured grid editor resolves paginated categories without broadening saved selections', async ( {
 	page,
 } ) => {
@@ -523,6 +696,7 @@ test( 'featured grid editor rejects stale and invalid previews and keeps instanc
 	const release = Promise.withResolvers();
 	let interceptOld = false;
 	let responseOverride;
+	let disconnectPreview = false;
 	await page.route(
 		( url ) => isRestRoute( url, previewEndpoint ),
 		async ( route ) => {
@@ -543,6 +717,11 @@ test( 'featured grid editor rejects stale and invalid previews and keeps instanc
 				const json = responseOverride;
 				responseOverride = undefined;
 				await route.fulfill( { json } );
+				return;
+			}
+			if ( disconnectPreview && attributes.postsPerPage === 7 ) {
+				disconnectPreview = false;
+				await route.abort( 'internetdisconnected' );
 				return;
 			}
 			await route.continue();
@@ -616,6 +795,33 @@ test( 'featured grid editor rejects stale and invalid previews and keeps instanc
 		expect(
 			( await getBlocks( page ) )[ 0 ].attributes.sectionDescription
 		).toBe( 'Editable during a preview error.' );
+		const saved = await page.evaluate( async () => {
+			const { apiFetch, data } = window.wp;
+			const editor = data.dispatch( 'core/editor' );
+			await editor.editPost( { title: 'Preview error draft' } );
+			await editor.savePost();
+			const id = data.select( 'core/editor' ).getCurrentPostId();
+			return apiFetch( { path: '/wp/v2/pages/' + id + '?context=edit' } );
+		} );
+		expect( saved.status ).toBe( 'draft' );
+		expect( saved.content.raw ).toContain(
+			'Editable during a preview error.'
+		);
+		expect( saved.content.raw ).toContain( '"postsPerPage":7' );
+		const retry = grids
+			.nth( 0 )
+			.getByRole( 'button', { name: 'Retry preview' } );
+		disconnectPreview = true;
+		const disconnected = page.waitForEvent(
+			'requestfailed',
+			( request ) =>
+				isRestRoute( new URL( request.url() ), previewEndpoint ) &&
+				request.postDataJSON().attributes.postsPerPage === 7
+		);
+		await retry.click();
+		await disconnected;
+		await expect( retry ).toBeVisible();
+		await expect( first.locator( 'article' ) ).toHaveCount( 5 );
 		responseOverride = {
 			rendered: '<section><article>Contract absent</article></section>',
 		};
