@@ -168,7 +168,7 @@
 
 @container vz-featured-grid (min-width: 600px) {
 
-	.vz-featured-grid .vz-featured-grid__body {
+	.vz-featured-grid .vz-featured-grid__card {
 		--vz-fcg-padding: 1.5rem;
 	}
 
@@ -211,12 +211,17 @@
 
 	.vz-featured-grid .vz-featured-grid__primary > .vz-featured-grid__card:not(.is-featured):has(> .vz-featured-grid__image) {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+		grid-template-columns: clamp(5.5rem, 26%, 7.5rem) minmax(0, 1fr);
 		align-items: start;
+		gap: 1rem;
+		padding: var(--vz-fcg-padding);
 
 		> .vz-featured-grid__image {
-			border-start-end-radius: 0;
-			border-end-end-radius: calc(var(--vz-fcg-radius) / 2);
+			border-radius: 0.5rem;
+		}
+
+		> .vz-featured-grid__body {
+			padding: 0;
 		}
 	}
 }
