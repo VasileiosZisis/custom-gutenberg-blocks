@@ -29,9 +29,9 @@ async function openEditor( page, path ) {
 			.getByRole( 'button', { name: /close/i } )
 			.click();
 	}
-	await page
-		.getByRole( 'button', { name: 'Block Inserter', exact: true } )
-		.waitFor();
+	await expect(
+		page.getByRole( 'button', { name: 'Block Inserter', exact: true } )
+	).toBeVisible();
 }
 
 async function loginAndOpen( page ) {
@@ -44,6 +44,16 @@ async function loginAndOpen( page ) {
 		.fill( process.env.WP_PASSWORD || 'password' );
 	await page.locator( '#wp-submit' ).click();
 	await expect( page ).toHaveURL( /\/wp-admin\// );
+	// Core can open the starter pattern dialog before or after the inserter is ready.
+	await page.addLocatorHandler(
+		page.getByRole( 'dialog', { name: 'Choose a pattern' } ),
+		async ( patterns ) => {
+			await patterns
+				.getByRole( 'button', { name: 'Close', exact: true } )
+				.click();
+		},
+		{ times: 1 }
+	);
 	await openEditor( page, '/wp-admin/post-new.php?post_type=page' );
 }
 
@@ -58,17 +68,6 @@ async function canvas( page ) {
 }
 
 async function insertFeaturedGrid( page ) {
-	const patterns = page.getByRole( 'dialog', { name: 'Choose a pattern' } );
-	// Core can open the starter pattern dialog after the inserter is ready.
-	await page.addLocatorHandler(
-		patterns,
-		async () => {
-			await patterns
-				.getByRole( 'button', { name: 'Close', exact: true } )
-				.click();
-		},
-		{ times: 1 }
-	);
 	const inserter = page.getByRole( 'button', {
 		name: 'Block Inserter',
 		exact: true,
