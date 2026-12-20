@@ -108,6 +108,7 @@ jobs:
           version=$(node -p 'require("./package.json").version')
           npm run wp-env -- run cli --config=.wp-env.package.json wp plugin install "/var/www/html/release-artifact/custom-gutenberg-blocks-${version}.zip" --activate
           npm run wp-env -- run cli --config=.wp-env.package.json wp eval-file /var/www/html/release-tests/grid.php
+          npm run wp-env -- run cli --config=.wp-env.package.json wp eval-file /var/www/html/release-tests/featured-content-grid.php
           npm run test:e2e -- --grep 'native blocks insert, save, reopen, and render on the frontend'
       - uses: actions/upload-artifact@v4
         with:

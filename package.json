@@ -45,7 +45,7 @@
     "lint:js": "wp-scripts lint-js src tests playwright.config.js scripts",
     "lint:style": "wp-scripts lint-style \"src/**/*.scss\"",
     "test:unit": "wp-scripts test-unit-js tests/unit",
-    "test:integration": "wp-env run cli --config=.wp-env.test.json --env-cwd=wp-content/plugins/custom-gutenberg-blocks wp eval-file tests/integration/grid.php",
+    "test:integration": "wp-env run cli --config=.wp-env.test.json --env-cwd=wp-content/plugins/custom-gutenberg-blocks wp eval-file tests/integration/grid.php && wp-env run cli --config=.wp-env.test.json --env-cwd=wp-content/plugins/custom-gutenberg-blocks wp eval-file tests/integration/featured-content-grid.php",
     "test:e2e": "wp-scripts test-e2e --wp-env-config=.wp-env.test.json",
     "package": "npm run build && node scripts/package.mjs"
   }

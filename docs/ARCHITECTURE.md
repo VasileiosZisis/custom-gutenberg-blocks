@@ -1,5 +1,9 @@
 # Architecture
 
+The initial three-block architecture is described below. The
+[Project 16 PHP foundation](portfolio/project-16/PHP_FOUNDATION.md) records
+the fourth block's query, rendering, and editor preview contract.
+
 ## Repository layout
 
 Each block owns its editing,
