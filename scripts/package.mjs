@@ -24,12 +24,18 @@ if ( phpVersion !== version || stableTag !== version ) {
 const runtimeFiles = new Set( [
 	bootstrap,
 	'includes/posts-grid.php',
+	'includes/featured-content-grid.php',
 	'readme.txt',
 	'LICENSE',
 	'build/blocks-manifest.php',
 ] );
 const source = join( root, 'src' );
-const blockDirs = [ 'call-to-action', 'dynamic-posts-grid', 'feature-card' ];
+const blockDirs = [
+	'call-to-action',
+	'dynamic-posts-grid',
+	'feature-card',
+	'featured-content-grid',
+];
 
 for ( const block of blockDirs ) {
 	const dir = join( root, 'build', block );

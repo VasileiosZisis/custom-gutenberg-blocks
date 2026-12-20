@@ -1,0 +1,20 @@
+.wp-block-vz-blocks-featured-content-grid {
+	overflow-wrap: anywhere;
+
+	.vz-featured-grid__primary,
+	.vz-featured-grid__cards {
+		display: grid;
+		gap: 1rem;
+	}
+
+	.vz-featured-grid__image {
+		display: block;
+		max-inline-size: 100%;
+		block-size: auto;
+	}
+
+	a:focus-visible {
+		outline: 2px solid currentcolor;
+		outline-offset: 3px;
+	}
+}

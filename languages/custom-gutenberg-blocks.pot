@@ -21,7 +21,7 @@ msgstr ""
 
 #. Description of the plugin
 #: custom-gutenberg-blocks.php:4
-msgid "Three native blocks for calls to action, feature cards, and curated post grids."
+msgid "Native blocks for calls to action, feature cards, and curated post grids."
 msgstr ""
 
 #. Author of the plugin
@@ -29,12 +29,29 @@ msgstr ""
 msgid "Vasilis Zisis"
 msgstr ""
 
-#: custom-gutenberg-blocks.php:58
+#: custom-gutenberg-blocks.php:59
 msgid "Custom Gutenberg Blocks assets are missing. Run npm ci and npm run build in the plugin directory, or install the packaged ZIP."
 msgstr ""
 
+#: includes/featured-content-grid.php:171
 #: src/dynamic-posts-grid/render.php:47
 msgid "Untitled post"
+msgstr ""
+
+#: includes/featured-content-grid.php:20
+msgid "Latest insights"
+msgstr ""
+
+#: includes/featured-content-grid.php:258
+msgid "The category ID must be an integer."
+msgstr ""
+
+#: src/featured-content-grid/render.php:74
+msgid "Featured"
+msgstr ""
+
+#: src/featured-content-grid/edit.js:10
+msgid "Featured Content Grid displays published posts on the site."
 msgstr ""
 
 #: src/call-to-action/edit.js:33
@@ -290,6 +307,7 @@ msgid "Display a responsive grid of posts from a single public post type."
 msgstr ""
 
 #: src/dynamic-posts-grid/block.json
+#: src/featured-content-grid/block.json
 msgctxt "block keyword"
 msgid "posts"
 msgstr ""
@@ -327,4 +345,24 @@ msgstr ""
 #: src/feature-card/block.json
 msgctxt "block keyword"
 msgid "card"
+msgstr ""
+
+#: src/featured-content-grid/block.json
+msgctxt "block title"
+msgid "Featured Content Grid"
+msgstr ""
+
+#: src/featured-content-grid/block.json
+msgctxt "block description"
+msgid "Display a selection of published posts in an editorial layout or a uniform grid."
+msgstr ""
+
+#: src/featured-content-grid/block.json
+msgctxt "block keyword"
+msgid "featured"
+msgstr ""
+
+#: src/featured-content-grid/block.json
+msgctxt "block keyword"
+msgid "grid"
 msgstr ""
