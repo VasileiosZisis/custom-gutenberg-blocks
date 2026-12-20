@@ -37,6 +37,20 @@
     "vite": "8.4.1",
     "vitest": "5.1.2"
   },
+  "overrides": {
+    "@php-wasm/node": {
+      "ws": "8.23.4"
+    },
+    "@php-wasm/xdebug-bridge": {
+      "ws": "8.23.4"
+    },
+    "webpack-dev-server": {
+      "ws": "8.23.4"
+    },
+    "webpack-dev-middleware": {
+      "ws": "8.23.4"
+    }
+  },
   "scripts": {
     "build": "wp-scripts build --blocks-manifest",
     "start": "wp-scripts start --blocks-manifest",
