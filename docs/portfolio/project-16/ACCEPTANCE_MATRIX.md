@@ -8,6 +8,11 @@ workflow conditions are tracked there as release-readiness conditions.
 
 Stage 5F.2 reconciled all 24 rows against the actual implementation and retained evidence. File names for the featured editor resolve under `src/featured-content-grid/`, and PHP helper symbols resolve in `includes/featured-content-grid.php`. Unless a row identifies a narrower environment, the feature PHP fixture ran on all six source profiles and the installed ZIP. Editor and visual evidence is primarily at WordPress 6.8/PHP 8.3.38, with focused cross-engine and installed-package coverage specified in the [compatibility table](IMPLEMENTATION_HANDOVER.md#quality-evidence-and-limitations). Results cover the stated fixtures and environments.
 
+Stage 6C rechecked the corrections on WordPress 6.8 and PHP 8.3.38.
+The [Stage 6C regression record](QUALITY_ASSURANCE.md#stage-6c-local-regression)
+adds current evidence for AC12, AC15, AC18, AC19, AC22, and AC23. The totals
+remain **22 PASS, 2 PARTIAL, and 0 FAIL**.
+
 | ID | Requirement | Implementation | Test and environment | Result | Evidence and limitations |
 | --- | --- | --- | --- | --- | --- |
 | AC01 | Registration and inserter availability | block.json, index.js, plugin bootstrap | PHP registration fixture and editor save/reopen, source and ZIP | PASS | `tests/integration/featured-content-grid.php`, Chromium browser logs |
@@ -21,16 +26,16 @@ Stage 5F.2 reconciled all 24 rows against the actual implementation and retained
 | AC09 | No duplicate featured card | get_featured_grid_posts and get_featured_grid_groups | Exact rendered permalink sequence for all counts and both orders | PASS | PHP fixture, 6 manual promotion cases |
 | AC10 | Unavailable manual selection falls back | featured-control.js, get_featured_grid_groups | Draft/deleted/out-of-category cases, editor restores stored manual ID | PASS | PHP fixture and editor save/reopen |
 | AC11 | Content changes without page save | render.php and Nexora fixture | PHP saved-host edits and real Nexora update/restore | PASS | Host hash and modification time in fixture checks and demo evidence |
-| AC12 | Accurate editor preview | preview request/response/hook, PHP dispatch/render | Core permissions, preview parity, malformed response recovery and stale responses | PASS | PHP fixture, editor workflows and unit tests |
+| AC12 | Accurate editor preview | preview request/response/hook, PHP dispatch/render | Core permissions, preview parity, malformed response recovery, stale responses, and keyboard retry | PASS | PHP fixture, editor workflows and unit tests |
 | AC13 | Both layouts | style.scss and render.php | Actual container geometry, image proportions and article groups | PASS | Visual fixture, desktop and editor captures |
 | AC14 | Both presets | inspector.js, render.php, excerpt helpers | Dates and excerpts in detailed mode, compact omission, and native undo/redo | PASS | PHP and Chromium browser fixtures |
-| AC15 | Missing images and excerpts | render.php, image and excerpt helpers | Mixed image fixtures and safe fallback/empty excerpt coverage | PASS | Visual and PHP fixtures |
+| AC15 | Missing images and excerpts | render.php, image and excerpt helpers | Mixed image fixtures, safe fallback, and native Quote order and truncation | PASS | Visual and PHP fixtures, plus HTTP output from the corrected ZIP |
 | AC16 | Empty and partial result sets | render.php and get_featured_grid_groups | 0–5 and 7 in focused browser cases, plus 6 in PHP | PASS | Visual and PHP fixtures |
 | AC17 | Reflow at 320 CSS pixels | style.scss and editor.scss | Natural page width, overflow and text-spacing overrides | PASS | Visual fixture and Nexora scans |
-| AC18 | Keyboard and accessibility | render.php, preview.js and shared/editor styles | Stage 5E scoped axe, focus and reflow, plus Stage 5F.1 native Brave 200% zoom, public keyboard traversal and a targeted Gutenberg focus check | PARTIAL | Both desktop layouts passed. Practical screen-reader and manual Gutenberg checks remain open. Windows Playwright WebKit skips even plain links during sequential focus. [Stage 5F.1 evidence](OUTSTANDING_CONDITIONS.md) |
-| AC19 | Safe attributes and content | get_featured_grid_settings, excerpt and URL helpers, preview-response.js | Strict normalized types, bounded excerpts, output and Core permissions checks | PASS | PHP and unit fixtures. Coverage is limited to tested input classes. |
+| AC18 | Keyboard and accessibility | render.php, preview.js and shared/editor styles | Stage 5E scoped axe, focus and reflow, Stage 5F.1 native Brave 200% zoom and public keyboard traversal, and Stage 6C keyboard retry | PARTIAL | Practical screen-reader, manual Gutenberg Inspector, and owner-assisted corrected retry checks remain open. Native Safari remains untested. Windows Playwright WebKit skips even plain links during sequential focus. [Outstanding conditions](OUTSTANDING_CONDITIONS.md) |
+| AC19 | Safe attributes and content | get_featured_grid_settings, excerpt and URL helpers, preview-response.js | Strict normalized types, bounded excerpts, output and Core permissions checks | PASS | PHP and unit fixtures. Stage 6C verifies the rejected Core view context and successful edit response shape separately. |
 | AC20 | One bounded content query | get_featured_grid_query_args/posts | `pre_get_posts` instruments one query per valid block and zero for invalid category | PASS | PHP fixture. Counts `WP_Query` calls, not SQL statements. |
 | AC21 | Original three blocks | Original block sources and shared bootstrap | Source and package browser workflows, released source comparison, Project 15 reproduction | PASS | Original fixtures and `project-15-regression.json` |
-| AC22 | Quality commands | package.json, composer.json, test fixtures and verify.yml | Locked unit suite, lint, PHP syntax, integration, and production build | PASS | QA command results and Chromium suite |
-| AC23 | Installable ZIP | scripts/package.mjs and .wp-env.package.json | ZIP allowlist, activation, PHP fixtures, and browser workflows | PASS | ZIP checksum and installed-package logs |
+| AC22 | Quality commands | package.json, composer.json, .gitattributes, test fixtures and verify.yml | Locked unit suite, lint, PHP syntax, integration, and production build | PASS | Stage 6C controlled Windows PHP LF checkout and local regression. Hosted CI verification remains pending. |
+| AC23 | Installable ZIP | scripts/package.mjs and .wp-env.package.json | ZIP allowlist, activation, PHP fixtures, and browser workflows | PASS | Stage 6C corrected ZIP verified in a fresh installation with no source plugin mount. |
 | AC24 | Documentation and genuine portfolio evidence | Project 16 docs and setup-nexora-insights.php | Technical handoff and genuine WordPress engineering evidence | PARTIAL | Stage 8 final Fiverr gallery assets remain pending |

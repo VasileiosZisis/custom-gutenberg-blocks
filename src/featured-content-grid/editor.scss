@@ -31,10 +31,6 @@
 		outline-offset: 2px;
 	}
 
-	.vz-featured-grid-preview-status:focus:empty {
-		min-block-size: 1em;
-	}
-
 	.vz-featured-grid-preview-status:not(:empty) {
 		display: flex;
 		align-items: center;

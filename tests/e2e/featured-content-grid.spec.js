@@ -784,6 +784,7 @@ test( 'featured grid editor rejects stale and invalid previews and keeps instanc
 	let interceptOld = false;
 	let responseOverride;
 	let disconnectPreview = false;
+	let pendingRetry;
 	await page.route(
 		( url ) => isRestRoute( url, previewEndpoint ),
 		async ( route ) => {
@@ -799,6 +800,9 @@ test( 'featured grid editor rejects stale and invalid previews and keeps instanc
 				await release.promise;
 				await route.fulfill( { response } );
 				return;
+			}
+			if ( pendingRetry && attributes.postsPerPage === 7 ) {
+				await pendingRetry.promise;
 			}
 			if ( responseOverride && attributes.postsPerPage === 7 ) {
 				const json = responseOverride;
@@ -898,6 +902,19 @@ test( 'featured grid editor rejects stale and invalid previews and keeps instanc
 		const retry = grids
 			.nth( 0 )
 			.getByRole( 'button', { name: 'Retry preview' } );
+		async function retryAndExpectError() {
+			// Hold the response until the pending state replaces the old notice.
+			pendingRetry = Promise.withResolvers();
+			try {
+				await retry.click();
+				await expect( retry ).toHaveCount( 0 );
+			} finally {
+				pendingRetry.resolve();
+				pendingRetry = undefined;
+			}
+			await expect( retry ).toBeVisible();
+		}
+
 		disconnectPreview = true;
 		const disconnected = page.waitForEvent(
 			'requestfailed',
@@ -905,20 +922,13 @@ test( 'featured grid editor rejects stale and invalid previews and keeps instanc
 				isRestRoute( new URL( request.url() ), previewEndpoint ) &&
 				request.postDataJSON().attributes.postsPerPage === 7
 		);
-		await retry.click();
+		await retryAndExpectError();
 		await disconnected;
-		await expect( retry ).toBeVisible();
 		await expect( first.locator( 'article' ) ).toHaveCount( 5 );
 		responseOverride = {
 			rendered: '<section><article>Contract absent</article></section>',
 		};
-		await grids
-			.nth( 0 )
-			.getByRole( 'button', { name: 'Retry preview' } )
-			.click();
-		await expect(
-			grids.nth( 0 ).getByRole( 'button', { name: 'Retry preview' } )
-		).toBeVisible();
+		await retryAndExpectError();
 		const retried = page.waitForResponse(
 			( response ) =>
 				isRestRoute( new URL( response.url() ), previewEndpoint ) &&

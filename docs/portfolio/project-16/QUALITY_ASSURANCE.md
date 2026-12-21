@@ -1,4 +1,50 @@
-# Stage 5E quality assurance
+# Project 16 quality assurance
+
+## Stage 6C local regression
+
+Verification used WordPress 6.8, PHP 8.3.38, Twenty Twenty-Five 1.2, and
+Playwright 1.65.2 in separate disposable source and package sites. The
+prepared Node 24.18.0, npm 11.16.0, PHP 8.4.10, and Composer 2.11.4
+tooling ran JavaScript and stylesheet lint, 65 unit tests, PHP coding
+standards, 15 PHP syntax checks, and the production build. Both PHP
+integration fixtures passed. Featured Content Grid reported 146 assertions.
+
+- F-001 applies `npm ci --ignore-scripts` to all three hosted jobs. The
+  local workflow diff preserves pins, permissions and smoke tests.
+  Hosted execution is pending for Stage 7.
+- F-002 keeps a stable preview status focus target during keyboard retry
+  and preserves deliberate focus movement. The Chromium retry, stale
+  response and visual reruns passed after the focus indicator was made
+  layout-neutral. The initial source cycle passed the other nine tests.
+  The focused Firefox retry workflow passed on the final source.
+- F-003 preserves native Quote paragraph and citation order, including
+  when a long citation is truncated. The corrected ZIP returned HTTP 200
+  with the expected 71-code-point excerpt. Authored precedence and Compact
+  omission passed.
+- F-004 enforces LF for PHP. The controlled checkout under Windows
+  `core.autocrlf=true` produced exact committed LF bytes for the two files
+  that previously failed lint, and PHP coding standards passed.
+- F-006 verifies the Core view-context rejection and successful edit
+  response shapes. The PHP fixture completed with debugging enabled and
+  without the previous undefined-key and null-argument warnings.
+
+The local artifact `.local-tools/stage-6c/custom-gutenberg-blocks-0.1.0.zip`
+contains 37 files and is 49,184 bytes. SHA-256 is
+`d4faf3e7def54c088791622df1e14b869d09f885a164255dcaa80e5872f0f0d4`.
+All four blocks registered in a fresh ZIP-only site, and all installed
+files matched the archive. All four Chromium checks passed in that site,
+covering original block insertion, Featured Content Grid persistence,
+keyboard retry, and responsive layout. The six changed members are the Featured
+Content Grid editor bundle, dependency manifest and two editor stylesheets,
+its PHP helper, and the translation catalog. Both retained Stage 5 archives
+preserve their recorded checksums. The original blocks' packaged members
+match the Stage 5F.1R ZIP byte for byte.
+
+AC18 remains partial pending practical screen-reader, Inspector and retry
+checks. Native Safari remains untested. F-005 and security reassessment
+remain Stage 7 work, and AC24 remains partial until the Stage 8 gallery.
+
+## Stage 5E quality assurance
 
 The [implementation handover](IMPLEMENTATION_HANDOVER.md#quality-evidence-and-limitations) separates these historical tests from the later Stage 5F.1R regression and Stage 5F.2 integrity checks.
 
