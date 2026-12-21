@@ -1,5 +1,7 @@
 # Stage 5D verification
 
+Stage 5F.2 rechecked both retained archives and confirmed that the 37 runtime members match byte for byte. [Retained ZIP inventory and integrity](IMPLEMENTATION_HANDOVER.md#retained-package-and-operator-instructions)
+
 The [Stage 5F.1R verification ZIP](SECURITY_REMEDIATION.md#verification-zip-and-distributed-exposure)
 reproduced the 37 runtime files from the Stage 5E artifact after the tooling
 change.

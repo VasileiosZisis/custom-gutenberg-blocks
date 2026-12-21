@@ -1,5 +1,7 @@
 # Stage 5F.1 outstanding conditions
 
+Stage 5F.2 verified the updated Composer 2.11.4 installation and records the owner's temporary advisory acceptance. The assessment below preserves the Stage 5F.1 findings and manual accessibility checklist. [Current security disposition](IMPLEMENTATION_HANDOVER.md#security-disposition-and-ci) · [Composer verification](IMPLEMENTATION_HANDOVER.md#stage-5f2-verification)
+
 The [Stage 5F.1R remediation record](SECURITY_REMEDIATION.md) supersedes
 the dependency proposals below and records the additional upstream findings
 and current host Composer status. The assisted accessibility checks below

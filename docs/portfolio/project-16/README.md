@@ -1,5 +1,7 @@
 # Project 16 — Featured Content Grid
 
+Start with the [implementation handover](IMPLEMENTATION_HANDOVER.md) for the frozen product contract and the [Stage 6 review brief](STAGE_6_REVIEW_BRIEF.md) for the independent review scope.
+
 Nexora is a fictional consultancy created for this self-initiated WordPress
 demonstration. Its Insights & Resources page continues the visual language
 of the Project 15 Services page. A real Featured Content Grid block displays

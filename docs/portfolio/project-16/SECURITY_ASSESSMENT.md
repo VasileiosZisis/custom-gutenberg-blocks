@@ -1,5 +1,7 @@
 # Stage 5E security assessment
 
+For current audit results and the temporary acceptance through Stage 7 reassessment, see the [security handover](IMPLEMENTATION_HANDOVER.md#security-disposition-and-ci).
+
 The [Stage 5F.1R remediation record](SECURITY_REMEDIATION.md) records the
 applied overrides, updated audit and package inspection, and residual tooling
 findings.

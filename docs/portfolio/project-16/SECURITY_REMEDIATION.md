@@ -1,5 +1,7 @@
 # Stage 5F.1R security remediation
 
+Stage 5F.2 verified global Composer 2.11.4 and recorded the owner's conditional acceptance of the assessed moderate and low advisories and the four separately identified publisher advisories. The record below describes the Stage 5F.1R status at that time. [Current security disposition](IMPLEMENTATION_HANDOVER.md#security-disposition-and-ci) · [Composer verification](IMPLEMENTATION_HANDOVER.md#stage-5f2-verification)
+
 The owner authorized four scoped npm overrides, host Composer maintenance, and
 three local verification workflow changes. Runtime files are frozen at
 `ff2c0ae1267e14559dac94381c5e7b315584f833`. Work began on

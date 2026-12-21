@@ -1,5 +1,7 @@
 # Stage 5E quality assurance
 
+The [implementation handover](IMPLEMENTATION_HANDOVER.md#quality-evidence-and-limitations) separates these historical tests from the later Stage 5F.1R regression and Stage 5F.2 integrity checks.
+
 The [Stage 5F.1R remediation record](SECURITY_REMEDIATION.md) records the
 post-remediation regression runs and separately retained verification ZIP.
 
