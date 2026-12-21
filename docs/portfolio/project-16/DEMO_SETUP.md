@@ -12,7 +12,7 @@ Use a unique configuration, environment home, and port for this site.
 Run in PowerShell from the repository root.
 
 ```powershell
-npm ci
+npm ci --ignore-scripts
 npm run build
 New-Item -ItemType Directory -Force .local-tools | Out-Null
 $insightsConfig = Get-Content .wp-env.test.json -Raw | ConvertFrom-Json

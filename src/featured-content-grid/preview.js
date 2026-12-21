@@ -1,8 +1,9 @@
 import { Notice, Spinner } from '@wordpress/components';
-import { RawHTML } from '@wordpress/element';
+import { RawHTML, useRef } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 
 export default function Preview( { status, html, retry } ) {
+	const previewStatus = useRef( null );
 	const pending = status === 'loading' || status === 'refreshing';
 	let message = '';
 	if ( status === 'loading' ) {
@@ -21,7 +22,16 @@ export default function Preview( { status, html, retry } ) {
 
 	return (
 		<>
-			<div className="vz-featured-grid-preview-status" role="status">
+			<div
+				ref={ previewStatus }
+				className="vz-featured-grid-preview-status"
+				role="status"
+				tabIndex={ -1 }
+				aria-label={ __(
+					'Article preview status',
+					'custom-gutenberg-blocks'
+				) }
+			>
 				{ pending && <Spinner /> }
 				{ message }
 			</div>
@@ -35,7 +45,11 @@ export default function Preview( { status, html, retry } ) {
 								'Retry preview',
 								'custom-gutenberg-blocks'
 							),
-							onClick: retry,
+							onClick: () => {
+								// The error action unmounts while retrying.
+								previewStatus.current.focus();
+								retry();
+							},
 						},
 					] }
 				>

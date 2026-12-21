@@ -81,8 +81,8 @@ New findings and severity increases require separate assessment.
 Windows 11 Home build 26300 ran `npm ci` in a disposable copy with
 `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1`, using Node 24.18.0 and npm 11.16.0.
 The command exited 0, adding 1,675 packages. npm reported four pending,
-unapproved lifecycle scripts. Neither the npm policy nor the four package
-versions changed.
+unapproved lifecycle scripts. These warnings do not establish whether the
+scripts executed. Neither the npm policy nor the four package versions changed.
 
 | Pending entry | Locked version |
 | --- | --- |
@@ -101,8 +101,9 @@ Node 24.18.0 and npm 11.16.0 installed 1,674 packages with
 `npm ci --ignore-scripts`. The automatic execution review rejected the
 default Linux invocation because it assessed a risk of running pending
 scripts. The explicit flag blocked every lifecycle script in that container.
-This verifies Linux resolution and build with scripts disabled. The hosted
-workflow still uses its existing plain `npm ci` and awaits a later run.
+This verifies Linux resolution and build with scripts disabled. Stage 6C
+applies `npm ci --ignore-scripts` to all three hosted jobs. Hosted execution
+remains pending for Stage 7.
 
 Windows and Linux lint, 65 unit tests, and production builds passed. The first
 copies inherited some Windows CRLF line endings. JavaScript formatter and

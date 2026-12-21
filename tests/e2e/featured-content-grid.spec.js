@@ -686,6 +686,94 @@ test( 'featured grid editor resolves paginated categories without broadening sav
 	}
 } );
 
+test( 'featured grid keyboard retry preserves focus during recovery', async ( {
+	page,
+} ) => {
+	await loginAndOpen( page );
+	const fixture = await seedArticles( page );
+	let respond;
+	await page.route(
+		( url ) => isRestRoute( url, previewEndpoint ),
+		( route ) => ( respond ? respond( route ) : route.continue() )
+	);
+
+	try {
+		await insertFeaturedGrid( page );
+		const surface = await canvas( page );
+		const grid = surface.locator(
+			'[data-block].wp-block-vz-blocks-featured-content-grid'
+		);
+		const preview = grid.locator( '.vz-featured-grid-editor-preview' );
+		const status = grid.getByRole( 'status', {
+			name: 'Article preview status',
+		} );
+		const retry = grid.getByRole( 'button', { name: 'Retry preview' } );
+		const description = grid.getByRole( 'textbox', {
+			name: 'Section description',
+		} );
+		const errorResponse = ( route ) =>
+			route.fulfill( { status: 503, json: { message: 'Unavailable' } } );
+
+		await expect( preview.locator( 'article' ) ).toHaveCount( 3 );
+		async function failAndReachRetry( postsPerPage ) {
+			respond = errorResponse;
+			await updateGrid( page, 0, { postsPerPage } );
+			await expect( retry ).toBeVisible();
+			await description.click();
+			await page.keyboard.press( 'Tab' );
+			await expect( retry ).toBeFocused();
+		}
+
+		async function retryWhilePending( nextResponse, check ) {
+			const pending = Promise.withResolvers();
+			const releaseResponse = Promise.withResolvers();
+			respond = async ( route ) => {
+				pending.resolve();
+				await releaseResponse.promise;
+				await nextResponse( route );
+			};
+			try {
+				await page.keyboard.press( 'Enter' );
+				await pending.promise;
+				await expect( status ).toBeFocused();
+				await expect( status ).toContainText(
+					'Refreshing article preview'
+				);
+				await check?.();
+			} finally {
+				releaseResponse.resolve();
+			}
+		}
+
+		await failAndReachRetry( 5 );
+		await retryWhilePending( ( route ) => route.continue() );
+		await expect( preview.locator( 'article' ) ).toHaveCount( 5 );
+		await expect( status ).toBeFocused();
+		await page.keyboard.press( 'Shift+Tab' );
+		await expect( description ).toBeFocused();
+
+		await failAndReachRetry( 7 );
+		await retryWhilePending( errorResponse );
+		await expect( retry ).toBeVisible();
+		await expect( status ).toBeFocused();
+		await page.keyboard.press( 'Tab' );
+		await expect( retry ).toBeFocused();
+
+		await retryWhilePending(
+			( route ) => route.continue(),
+			async () => {
+				await page.keyboard.press( 'Shift+Tab' );
+				await expect( description ).toBeFocused();
+			}
+		);
+		await expect( preview.locator( 'article' ) ).toHaveCount( 7 );
+		await expect( description ).toBeFocused();
+	} finally {
+		respond = undefined;
+		await cleanFixtures( page, fixture );
+	}
+} );
+
 test( 'featured grid editor rejects stale and invalid previews and keeps instances independent', async ( {
 	page,
 } ) => {

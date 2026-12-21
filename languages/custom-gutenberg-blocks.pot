@@ -534,27 +534,31 @@ msgstr ""
 msgid "Detailed"
 msgstr ""
 
-#: src/featured-content-grid/preview.js:9
+#: src/featured-content-grid/preview.js:10
 msgid "Loading article preview…"
 msgstr ""
 
-#: src/featured-content-grid/preview.js:11
+#: src/featured-content-grid/preview.js:12
 msgid "Refreshing article preview…"
 msgstr ""
 
-#: src/featured-content-grid/preview.js:16
+#: src/featured-content-grid/preview.js:17
 msgid "No eligible articles match these settings."
 msgstr ""
 
-#: src/featured-content-grid/preview.js:34
+#: src/featured-content-grid/preview.js:30
+msgid "Article preview status"
+msgstr ""
+
+#: src/featured-content-grid/preview.js:44
 msgid "Retry preview"
 msgstr ""
 
-#: src/featured-content-grid/preview.js:43
+#: src/featured-content-grid/preview.js:57
 msgid "The article preview could not be updated. The previous preview is still shown."
 msgstr ""
 
-#: src/featured-content-grid/preview.js:47
+#: src/featured-content-grid/preview.js:61
 msgid "The article preview could not be loaded."
 msgstr ""
 

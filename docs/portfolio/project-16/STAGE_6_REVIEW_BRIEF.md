@@ -42,7 +42,7 @@ git log --reverse --oneline 6a9fff4..HEAD
 git diff --stat 6a9fff4 HEAD
 git diff --exit-code ff2c0ae HEAD -- src includes custom-gutenberg-blocks.php languages
 git diff --exit-code 6a9fff4 HEAD -- docs/portfolio/project-15
-npm ci
+npm ci --ignore-scripts
 composer install --no-interaction --no-progress
 npm run lint
 composer lint

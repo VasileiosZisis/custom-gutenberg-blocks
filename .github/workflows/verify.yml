@@ -30,7 +30,7 @@ jobs:
           npm --version
           php --version
           composer --version
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - run: composer install --no-interaction --no-progress
       - run: npm run lint
       - run: composer lint
@@ -69,7 +69,7 @@ jobs:
         with:
           node-version: 24.18.0
           cache: npm
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run wp-env -- start --config=.wp-env.test.json
@@ -117,7 +117,7 @@ jobs:
         with:
           node-version: 24.18.0
           cache: npm
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - run: npm run package
       - run: npx playwright install --with-deps chromium
       - run: npm run wp-env -- start --config=.wp-env.package.json

@@ -186,8 +186,12 @@ function get_featured_grid_prose( array $blocks, int $depth = 0 ): string {
 	$fragments = array();
 	foreach ( $blocks as $parsed ) {
 		if ( in_array( $parsed['blockName'], array( null, 'core/freeform', 'core/paragraph', 'core/heading', 'core/list', 'core/list-item', 'core/quote', 'core/pullquote', 'core/group', 'core/columns', 'core/column' ), true ) ) {
-			$fragments[] = $parsed['innerHTML'];
-			$fragments[] = get_featured_grid_prose( $parsed['innerBlocks'], $depth + 1 );
+			$child_index = 0;
+			foreach ( $parsed['innerContent'] as $fragment ) {
+				$fragments[] = is_string( $fragment )
+					? $fragment
+					: get_featured_grid_prose( array( $parsed['innerBlocks'][ $child_index++ ] ), $depth + 1 );
+			}
 		}
 	}
 

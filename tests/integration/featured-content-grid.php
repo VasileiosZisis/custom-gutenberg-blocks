@@ -437,6 +437,27 @@ require_once ABSPATH . 'wp-admin/includes/user.php';
 			$assert( 0 === $http_calls, 'Excerpt rendering attempted an external HTTP request.' );
 			$assert( 2 === $xpath( $fallback_html )->query( '//p[@class="vz-featured-grid__excerpt"]' )->length, 'Detailed cards missed safe excerpts or emitted an empty excerpt.' );
 			$assert( ! str_contains( $render( $fallback_settings + array( 'cardDetails' => 'compact' ) ), 'vz-featured-grid__excerpt' ) && 0 === $callback_calls, 'Compact rendering exposed fallback prose or ran a callback.' );
+
+			$quote_category = $term( 'Cited quote excerpts' );
+			$quote_content  = '<!-- wp:quote -->'
+				. '<blockquote class="wp-block-quote"><!-- wp:paragraph --><p>Sustainable growth begins with a clear strategy.</p><!-- /wp:paragraph -->'
+				. '<cite>Nexora editorial team.</cite></blockquote><!-- /wp:quote -->';
+			$quote          = $add_post(
+				array(
+					'post_title'    => 'Cited quote',
+					'post_category' => array( $quote_category ),
+					'post_content'  => $quote_content,
+				)
+			);
+			$quote_settings = array( 'categoryId' => $quote_category );
+			$quote_excerpt  = $xpath( $render( $quote_settings ) )->query( '//p[@class="vz-featured-grid__excerpt"]' )->item( 0 );
+			$assert( 'Sustainable growth begins with a clear strategy. Nexora editorial team.' === ( $quote_excerpt->textContent ?? '' ), 'The saved Quote must render its paragraph before its citation.' );
+			$assert( ! str_contains( $render( $quote_settings + array( 'cardDetails' => 'compact' ) ), 'vz-featured-grid__excerpt' ), 'Compact rendering exposed the cited Quote excerpt.' );
+
+			$long_quote               = clone get_post( $quote );
+			$long_quote->post_content = str_replace( 'Nexora editorial team.', str_repeat( 'Long citation segment. ', 15 ), $quote_content );
+			$truncated                = VZ_Blocks\get_featured_grid_excerpt( $long_quote );
+			$assert( str_starts_with( $truncated, 'Sustainable growth begins with a clear strategy. Long citation' ) && str_ends_with( $truncated, '…' ) && mb_strlen( $truncated, 'UTF-8' ) <= 220, 'A long citation must be truncated after the quotation.' );
 		} finally {
 			remove_filter( 'the_content', $callback );
 			remove_shortcode( 'vz_excerpt_probe' );
@@ -573,15 +594,18 @@ require_once ABSPATH . 'wp-admin/includes/user.php';
 			$request->set_body( wp_json_encode( array( 'attributes' => $attributes ) ) );
 			return rest_do_request( $request );
 		};
+		$rendered_preview = static function ( WP_REST_Response $response ) use ( $assert ): string {
+			$data = $response->get_data();
+			$assert( 200 === $response->get_status() && is_string( $data['rendered'] ?? null ), 'Expected a successful block renderer response containing HTML.' );
+			return $data['rendered'];
+		};
 		wp_set_current_user( 0 );
 		$assert( 401 === $preview( $settings )->get_status(), 'An anonymous request reached the authenticated preview.' );
 		wp_set_current_user( $fixture_users['subscriber'] );
 		$assert( 403 === $preview( $settings )->get_status(), 'A subscriber was allowed to preview another user’s post.' );
 		wp_set_current_user( $fixture_users['author'] );
 		$assert( 400 === $preview( array( 'categoryId' => '0' ) )->get_status(), 'Core coercion widened a malformed JSON category to all posts.' );
-		$preview_before = $preview( $selection );
-		$assert( 200 === $preview_before->get_status(), 'An author could not preview their own host through Core.' );
-		$preview_html  = $preview_before->get_data()['rendered'];
+		$preview_html  = $rendered_preview( $preview( $selection ) );
 		$preview_dom   = $xpath( $preview_html );
 		$candidate_dom = $preview_dom->query( '//*[@data-vz-featured-grid-candidates]' );
 		$candidates    = json_decode( $candidate_dom->item( 0 )->getAttribute( 'data-vz-featured-grid-candidates' ), true, 512, JSON_THROW_ON_ERROR );
@@ -593,13 +617,15 @@ require_once ABSPATH . 'wp-admin/includes/user.php';
 		$assert( 3 === $preview_dom->query( '//article//span[@class="vz-featured-grid__link" and text()="Read article" and not(@tabindex)]' )->length, 'The preview must display a nonfocusable read article treatment.' );
 		$assert( 1 === $preview_dom->query( '//*[@data-vz-featured-grid-preview="articles"]' )->length && 0 === $preview_dom->query( '//header' )->length, 'Editor preview must expose only the marked article region beside the candidates.' );
 		$assert( $candidates[2]['title'] === trim( $preview_dom->query( '//article//h3' )->item( 0 )->textContent ), 'Featured selection reordered the candidate contract or failed to reorder the preview cards.' );
-		$grid_preview = $preview( $selection + array( 'layout' => 'grid', 'cardDetails' => 'compact' ) )->get_data()['rendered'];
+		$grid_preview = $rendered_preview( $preview( $selection + array( 'layout' => 'grid', 'cardDetails' => 'compact' ) ) );
 		$assert( $candidate_dom->item( 0 )->getAttribute( 'data-vz-featured-grid-candidates' ) === $xpath( $grid_preview )->query( '//*[@data-vz-featured-grid-candidates]' )->item( 0 )->getAttribute( 'data-vz-featured-grid-candidates' ), 'Candidate metadata changed with layout or preset.' );
-		$empty_preview = $preview( array( 'categoryId' => $empty ) )->get_data()['rendered'];
+		$empty_preview = $rendered_preview( $preview( array( 'categoryId' => $empty ) ) );
 		$assert( str_contains( $empty_preview, 'data-vz-featured-grid-candidates="[]"' ) && ! str_contains( $empty_preview, '<article' ), 'Empty preview did not send an empty candidate array.' );
 		$assert( ! str_contains( $render( $settings + array( 'vz_featured_grid_editor_preview' => '1' ) ), 'data-vz-featured-grid-candidates' ), 'Stored attributes enabled preview context.' );
-		$assert( ! str_contains( $preview( $settings, false )->get_data()['rendered'], 'data-vz-featured-grid-candidates' ), 'Unmarked Core render leaked candidate metadata.' );
-		$assert( ! str_contains( $preview( $settings, true, 'view' )->get_data()['rendered'], 'data-vz-featured-grid-candidates' ), 'View-context REST render leaked candidate metadata.' );
+		$assert( ! str_contains( $rendered_preview( $preview( $settings, false ) ), 'data-vz-featured-grid-candidates' ), 'Unmarked Core render leaked candidate metadata.' );
+		$view_response = $preview( $settings, true, 'view' );
+		$view_data     = $view_response->get_data();
+		$assert( 400 === $view_response->get_status() && is_array( $view_data ) && 'rest_invalid_param' === ( $view_data['code'] ?? null ) && ! array_key_exists( 'rendered', $view_data ), 'Core must reject view context without a rendered field.' );
 		$public = $render( $settings );
 		$assert( 3 === count( $card_links( $public ) ) && ! str_contains( $public, 'data-vz-featured-grid-candidates' ), 'Preview context leaked into a later public render.' );
 		$assert( ! str_contains( $public, 'data-vz-featured-grid-preview' ) && 1 === $xpath( $public )->query( '//header/h2[text()="Latest insights"]' )->length, 'Editor-only markup changed the public header or wrapper.' );

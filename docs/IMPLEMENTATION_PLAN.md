@@ -36,7 +36,7 @@ default renderer import across the target versions.
 
 Use Node.js 24.18.0 or a later Node 24 patch. The lockfiles pin
 `@wordpress/scripts` 37.3.0, `@wordpress/env` 12.3.0, Playwright 1.65.2,
-Vitest 5.1.2, Vite 8.4.1, and WPCS 3.4.1. Use `npm ci` and
+Vitest 5.1.2, Vite 8.4.1, and WPCS 3.4.1. Use `npm ci --ignore-scripts` and
 `composer install` for repeatable installs. The plugin uses the default
 webpack configuration. [WordPress scaffolding](https://developer.wordpress.org/block-editor/reference-guides/packages/packages-create-block/),
 [WordPress scripts](https://developer.wordpress.org/block-editor/reference-guides/packages/packages-scripts/).
@@ -62,7 +62,7 @@ Use `npm.cmd` in PowerShell if its execution policy blocks the npm script shim.
 ```sh
 docker info
 docker compose version
-npm ci
+npm ci --ignore-scripts
 composer install
 npm run build
 npm run wp-env -- start

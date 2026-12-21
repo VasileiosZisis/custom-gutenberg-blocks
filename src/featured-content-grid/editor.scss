@@ -25,9 +25,14 @@
 	}
 
 	.vz-featured-grid-editor-heading:focus-visible,
-	.vz-featured-grid-editor-description:focus-visible {
+	.vz-featured-grid-editor-description:focus-visible,
+	.vz-featured-grid-preview-status:focus-visible {
 		outline: 2px solid currentcolor;
 		outline-offset: 2px;
+	}
+
+	.vz-featured-grid-preview-status:focus:empty {
+		min-block-size: 1em;
 	}
 
 	.vz-featured-grid-preview-status:not(:empty) {

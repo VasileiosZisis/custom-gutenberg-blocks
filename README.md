@@ -99,7 +99,7 @@ newer, and Docker with Compose running.
 ```sh
 git clone https://github.com/VasileiosZisis/custom-gutenberg-blocks.git
 cd custom-gutenberg-blocks
-npm ci
+npm ci --ignore-scripts
 composer install
 npm run build
 npm run wp-env -- start
@@ -107,6 +107,11 @@ npm run wp-env -- start
 
 Open [local WordPress](http://localhost:8888/wp-admin/). For the disposable
 wp-env login and Windows setup notes, see the [implementation plan](docs/IMPLEMENTATION_PLAN.md#local-wordpress-workflow).
+
+Use `--ignore-scripts` for locked npm installs to block dependency lifecycle
+scripts. On Windows, a fresh checkout applies the repository's PHP LF policy.
+If an existing checkout still shows `w/crlf` in `git ls-files --eol '*.php'`,
+save any local edits and use a fresh checkout for PHP lint.
 
 | Command | Purpose |
 | --- | --- |
