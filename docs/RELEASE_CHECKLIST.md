@@ -1,4 +1,31 @@
-# Release checklist for v0.1.0
+# Release checklist
+
+## v0.2.0 publication gates
+
+1. The owner approved the WebSocket remediation and accepted the remaining
+   17 moderate and 3 low development findings for v0.2.0 under the documented
+   exposure restrictions. The owner passed the practical accessibility checks
+   with Windows Narrator and Edge, approved AC18 as PASS, and accepted the
+   completed Stage 7 local release preparation. See the
+   [security decision](portfolio/project-16/SECURITY_REMEDIATION.md#stage-7-release-reassessment)
+   and [acceptance matrix](portfolio/project-16/ACCEPTANCE_MATRIX.md).
+2. After remote authorization, push the prepared feature branch and open a
+   pull request against main. Verify the quality, six WordPress profiles,
+   and installed-package jobs. Review the final diff and obtain merge approval.
+3. After merge, verify main and the final release commit. Use the original
+   inner plugin ZIP from a successful verification run for that commit.
+   The workflow produces a tested artifact. GitHub release publication and
+   asset upload are manual. Compare the inner ZIP's inventory and member
+   bytes with the local candidate and investigate any unexpected difference.
+   Generate `SHA256SUMS.txt` from the exact ZIP being attached.
+4. After tag and release approval, create the annotated `v0.2.0` tag at
+   the verified release commit. Draft the GitHub release with
+   [v0.2.0 notes](RELEASE_NOTES.md#v020--featured-content-grid), attach the
+   verified ZIP and checksum, then publish when approved.
+5. Verify the public release page, installed plugin download and checksum.
+   Synchronize local refs and main. Preserve the published v0.1.0 tag.
+
+## v0.1.0 historical record
 
 ## Verified inputs
 

@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: Custom Gutenberg Blocks
- * Description: Three native blocks for calls to action, feature cards, and curated post grids.
- * Version: 0.1.0
+ * Description: Native blocks for calls to action, feature cards, and curated post grids.
+ * Version: 0.2.0
  * Requires at least: 6.8
  * Requires PHP: 8.3
  * Author: Vasilis Zisis
@@ -19,6 +19,7 @@ namespace VZ_Blocks;
 defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/includes/posts-grid.php';
+require_once __DIR__ . '/includes/featured-content-grid.php';
 
 /**
  * Register the built block collection and its translations.
@@ -36,7 +37,7 @@ function register_blocks(): void {
 
 	wp_register_block_types_from_metadata_collection( $build, $manifest );
 
-	foreach ( array( 'call-to-action', 'feature-card', 'dynamic-posts-grid' ) as $slug ) {
+	foreach ( array( 'call-to-action', 'feature-card', 'dynamic-posts-grid', 'featured-content-grid' ) as $slug ) {
 		$type = \WP_Block_Type_Registry::get_instance()->get_registered( 'vz-blocks/' . $slug );
 		foreach ( $type->editor_script_handles ?? array() as $handle ) {
 			wp_set_script_translations( $handle, 'custom-gutenberg-blocks', __DIR__ . '/languages' );

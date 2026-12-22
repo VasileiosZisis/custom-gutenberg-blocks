@@ -1,0 +1,29 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "vz-blocks/featured-content-grid",
+  "version": "0.2.0",
+  "title": "Featured Content Grid",
+  "category": "widgets",
+  "icon": "grid-view",
+  "description": "Display a selection of published posts in an editorial layout or a uniform grid.",
+  "keywords": [ "featured", "posts", "grid" ],
+  "textdomain": "custom-gutenberg-blocks",
+  "attributes": {
+    "sectionHeading": { "type": "string", "default": "Latest insights" },
+    "sectionDescription": { "type": "string", "default": "" },
+    "categoryId": { "type": "integer", "default": 0 },
+    "postsPerPage": { "type": "integer", "default": 3 },
+    "order": { "type": "string", "default": "desc" },
+    "featuredMode": { "type": "string", "default": "auto" },
+    "featuredPostId": { "type": "integer", "default": 0 },
+    "layout": { "type": "string", "default": "featured" },
+    "cardDetails": { "type": "string", "default": "detailed" }
+  },
+  "supports": { "html": false },
+  "usesContext": [ "vz-blocks/featured-grid-editor-preview" ],
+  "editorScript": "file:./index.js",
+  "editorStyle": "file:./index.css",
+  "style": "file:./style-index.css",
+  "render": "file:./render.php"
+}

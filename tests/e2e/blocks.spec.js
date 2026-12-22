@@ -3,23 +3,6 @@ import { expect, test } from '@playwright/test';
 
 async function openEditor( page, path ) {
 	await page.goto( path );
-	await page.waitForFunction(
-		() =>
-			typeof window.wp?.data
-				?.select( 'core/preferences' )
-				?.get( 'core/edit-post', 'welcomeGuide' ) === 'boolean'
-	);
-	const showWelcome = await page.evaluate( () =>
-		window.wp.data
-			.select( 'core/preferences' )
-			.get( 'core/edit-post', 'welcomeGuide' )
-	);
-	if ( showWelcome ) {
-		await page
-			.getByRole( 'dialog', { name: /welcome/i } )
-			.getByRole( 'button', { name: /close/i } )
-			.click();
-	}
 	await page
 		.getByRole( 'button', { name: 'Block Inserter', exact: true } )
 		.waitFor();
@@ -62,6 +45,14 @@ async function login( page ) {
 		.fill( process.env.WP_PASSWORD || 'password' );
 	await page.locator( '#wp-submit' ).click();
 	await expect( page ).toHaveURL( /\/wp-admin\// );
+
+	// On a fresh site, Core can open the guide after the inserter is ready.
+	await page.addLocatorHandler(
+		page.getByRole( 'dialog', { name: 'Welcome to the editor' } ),
+		async ( guide ) => {
+			await guide.getByRole( 'button', { name: /close/i } ).click();
+		}
+	);
 }
 
 async function exerciseLinkPicker( page, label, href ) {

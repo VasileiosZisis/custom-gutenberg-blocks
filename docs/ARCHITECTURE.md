@@ -1,5 +1,13 @@
 # Architecture
 
+The initial three-block architecture is described below. The
+[Project 16 PHP foundation](portfolio/project-16/PHP_FOUNDATION.md) records
+the fourth block's query, rendering, and editor preview contract.
+The [Project 16 editor implementation](portfolio/project-16/EDITOR_IMPLEMENTATION.md)
+covers its controls, category retrieval, and preview lifecycle.
+The [Project 16 visual implementation](portfolio/project-16/VISUAL_IMPLEMENTATION.md)
+covers the shared card styles and the isolated Nexora Insights fixture.
+
 ## Repository layout
 
 Each block owns its editing,

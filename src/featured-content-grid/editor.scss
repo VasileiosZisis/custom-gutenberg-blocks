@@ -1,0 +1,52 @@
+.wp-block-vz-blocks-featured-content-grid {
+
+	&:not(.vz-featured-grid) {
+		container: vz-featured-grid-editor / inline-size;
+	}
+
+	.vz-featured-grid-editor-header {
+		display: grid;
+		gap: 0.5rem;
+		margin-block-end: 1.5rem;
+	}
+
+	.vz-featured-grid-editor-heading {
+		color: var(--vz-fcg-text);
+		font-size: var(--vz-fcg-heading-size);
+		font-weight: 600;
+		letter-spacing: -0.035em;
+		line-height: 1.12;
+	}
+
+	.vz-featured-grid-editor-description {
+		color: var(--vz-fcg-muted);
+		font-size: 1rem;
+		line-height: 1.55;
+	}
+
+	.vz-featured-grid-editor-heading:focus-visible,
+	.vz-featured-grid-editor-description:focus-visible,
+	.vz-featured-grid-preview-status:focus-visible {
+		outline: 2px solid currentcolor;
+		outline-offset: 2px;
+	}
+
+	.vz-featured-grid-preview-status:not(:empty) {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		margin-block-end: 0.75rem;
+	}
+
+	.vz-featured-grid-editor-preview {
+		min-inline-size: 0;
+
+		.vz-featured-grid {
+			margin: 0;
+		}
+	}
+}
+
+.vz-featured-grid-control-status:not(:empty) {
+	margin-block: 0.25rem 0.75rem;
+}

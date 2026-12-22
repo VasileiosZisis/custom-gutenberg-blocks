@@ -1,7 +1,7 @@
 {
   "name": "custom-gutenberg-blocks",
-  "version": "0.1.0",
-  "description": "Three native WordPress blocks for calls to action, feature cards, and curated post grids.",
+  "version": "0.2.0",
+  "description": "Four native WordPress blocks: Call to Action, Feature Card, Dynamic Posts Grid, and Featured Content Grid.",
   "author": "Vasilis Zisis",
   "license": "GPL-2.0-or-later",
   "keywords": [
@@ -37,6 +37,26 @@
     "vite": "8.4.1",
     "vitest": "5.1.2"
   },
+  "overrides": {
+    "@php-wasm/node": {
+      "ws": "8.23.4"
+    },
+    "@php-wasm/xdebug-bridge": {
+      "ws": "8.23.4"
+    },
+    "webpack-dev-server": {
+      "ws": "8.23.4"
+    },
+    "webpack-dev-middleware": {
+      "ws": "8.23.4"
+    },
+    "puppeteer-core@26.0.0": {
+      "ws": "8.23.4"
+    },
+    "webpack-bundle-analyzer@4.10.2": {
+      "ws": "7.5.16"
+    }
+  },
   "scripts": {
     "build": "wp-scripts build --blocks-manifest",
     "start": "wp-scripts start --blocks-manifest",
@@ -45,7 +65,7 @@
     "lint:js": "wp-scripts lint-js src tests playwright.config.js scripts",
     "lint:style": "wp-scripts lint-style \"src/**/*.scss\"",
     "test:unit": "wp-scripts test-unit-js tests/unit",
-    "test:integration": "wp-env run cli --config=.wp-env.test.json --env-cwd=wp-content/plugins/custom-gutenberg-blocks wp eval-file tests/integration/grid.php",
+    "test:integration": "wp-env run cli --config=.wp-env.test.json --env-cwd=wp-content/plugins/custom-gutenberg-blocks wp eval-file tests/integration/grid.php && wp-env run cli --config=.wp-env.test.json --env-cwd=wp-content/plugins/custom-gutenberg-blocks wp eval-file tests/integration/featured-content-grid.php",
     "test:e2e": "wp-scripts test-e2e --wp-env-config=.wp-env.test.json",
     "package": "npm run build && node scripts/package.mjs"
   }

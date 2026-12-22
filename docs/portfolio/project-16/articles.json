@@ -1,0 +1,106 @@
+[
+  {
+    "key": "resilient-business",
+    "title": "Building a More Resilient Business",
+    "category": "strategy",
+    "date": "2026-12-18",
+    "excerpt": "Start with the decisions, suppliers and routines your business depends on. A short continuity exercise can reveal which dependencies deserve attention first.",
+    "alt": "Colleagues reviewing continuity plans around a meeting table",
+    "body": [
+      "Resilience starts with knowing which decisions and dependencies keep the business moving. Choose one essential service and map its people, suppliers, information and approval steps. Ask what would happen if any one of them were unavailable for a day.",
+      "Pick one realistic interruption and rehearse the first hour. Agree on who decides, how customers are informed and where the team finds the latest information. Capture the actions that felt uncertain and give each one an owner.",
+      "Refresh the map when responsibilities change. A brief exercise that leads to two clear improvements is worth more than a continuity plan nobody has tested."
+    ]
+  },
+  {
+    "key": "smarter-workflows",
+    "title": "Creating Smarter Workflows",
+    "category": "operations",
+    "date": "2026-12-16",
+    "excerpt": "",
+    "alt": "Two colleagues arranging notes on a glass planning board",
+    "body": [
+      "Trace one routine request from intake to completion. When you can see where work waits, who approves it and what information is missing, it becomes much easier to decide what to simplify.",
+      "Start with a change the team can reverse easily. A clear intake form or an explicit approval owner often helps more than another tool. Test the change on real work and ask the people who receive the handoff whether it improved the result.",
+      "Record what changed and keep an eye on delays or new rework. The goal is a workflow people can explain, maintain and improve together."
+    ]
+  },
+  {
+    "key": "digital-transformation",
+    "title": "Planning Digital Transformation",
+    "category": "technology",
+    "date": "2026-12-14",
+    "excerpt": "Choose a service outcome before choosing software. A small pilot gives the people doing the work a chance to test what should change.",
+    "alt": "Two colleagues examining a laptop beside an office window",
+    "body": [
+      "Choose one service outcome before drawing up a list of tools. Describe what a customer or colleague should be able to do more easily, and record where the current process gets in their way.",
+      "Pilot the smallest change that can test the idea. Give the team time to evaluate the new workflow, what data it needs, and how they will handle exceptions or outages.",
+      "Use the findings to decide what to expand, adjust or abandon. A clear reason for the next investment is more valuable than a long rollout plan that predates the evidence."
+    ]
+  },
+  {
+    "key": "business-goals",
+    "title": "Setting Meaningful Business Goals",
+    "category": "strategy",
+    "date": "2026-12-12",
+    "excerpt": "Tie each goal to a real decision and a person who can act on it. Start with one review date and write down what would cause you to change course.",
+    "alt": "Hands arranging planning cards next to an open notebook",
+    "body": [
+      "A business goal should help a team decide what to do next. Describe an outcome you can observe, who owns it, and which work the team can set aside while it focuses on that outcome.",
+      "Choose a signal the team understands and can measure consistently. Agree on a review date and what you will do if the signal moves in the expected direction or stays flat.",
+      "Review the goal with the people who can influence it. Their questions will reveal conflicting priorities before those priorities turn into delays."
+    ]
+  },
+  {
+    "key": "operational-performance",
+    "title": "Measuring Operational Performance",
+    "category": "operations",
+    "date": "2026-12-10",
+    "excerpt": "Pair a measure of delivery speed with one that captures quality. Review them together so a faster process does not hide an increase in rework.",
+    "alt": "A person taking notes beside printed line charts",
+    "body": [
+      "Start with the decision your measurements need to support. If the team wants to reduce waiting time, track the interval that customers actually experience and check which handoffs account for most of it.",
+      "Pair speed with a measure of quality, such as the number of cases that return for correction. Discuss how the two numbers move together before adjusting staffing or changing the process.",
+      "Give each measure a definition the whole team can use. When the process changes, write down the change so future comparisons have context."
+    ]
+  },
+  {
+    "key": "digital-tools",
+    "title": "Choosing the Right Digital Tools",
+    "category": "technology",
+    "date": "2026-12-08",
+    "excerpt": "Evaluate tools on the work people actually need to do, including exceptions, handoffs and how easily the team can export its data.",
+    "alt": "A workshop participant working beside a laptop and tablet",
+    "body": [
+      "Write down a few ordinary tasks before evaluating a new tool. Include a difficult exception and a task that crosses teams. Ask the people who do that work to try the same examples in each candidate.",
+      "Check how permissions, accessibility, training and data export will work in practice. A polished demonstration tells you very little about the cost of supporting a tool after launch.",
+      "Make the decision visible. Record which needs the team is prioritizing, which tradeoffs it accepts and when it will review the choice."
+    ]
+  },
+  {
+    "key": "growth-strategy",
+    "title": "Developing a Growth Strategy",
+    "category": "strategy",
+    "date": "2026-12-06",
+    "excerpt": "Pick a customer need you can serve well, then test one focused offer before spreading resources across new markets.",
+    "alt": "Two colleagues reviewing a plan in a glass-walled meeting room",
+    "body": [
+      "Begin with a customer need you understand and an offer you can deliver reliably. Decide which customers you can reach, how you will hear their feedback and what makes the offer worth choosing.",
+      "Set a small test with a clear decision at the end. Write down what the test can teach you about demand, delivery effort and whether the same offer can work for another customer.",
+      "Use the result to narrow your priorities. Expand the parts of the strategy you can support with evidence and revisit assumptions that the test could not answer."
+    ]
+  },
+  {
+    "key": "insights-into-action",
+    "title": "Turning Business Insights into Action",
+    "category": "strategy",
+    "date": "2026-12-19",
+    "excerpt": "Turn one finding into an action with an owner, a deadline and an observable result. Then make room to review what the action taught you.",
+    "alt": "A hand placing an action card beside a notebook on a wooden table",
+    "body": [
+      "An insight is useful when it changes a decision. Start with a finding the team agrees is important, then write down the decision it affects and what the team can try this week.",
+      "Give the action an owner and decide what would tell you it helped. Keep the first action small enough to reverse or change as you learn.",
+      "At the review, compare what happened with what you expected. Record the next decision and share the context with the people who will put it into practice."
+    ]
+  }
+]

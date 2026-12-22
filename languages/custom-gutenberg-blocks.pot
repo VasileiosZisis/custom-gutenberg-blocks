@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-06T14:39:57+00:00\n"
+"POT-Creation-Date: 2026-12-20T13:58:13+00:00\n"
 "Project-Id-Version: Custom Gutenberg Blocks 0.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/custom-gutenberg-blocks\n"
 "X-Domain: custom-gutenberg-blocks\n"
@@ -21,7 +21,7 @@ msgstr ""
 
 #. Description of the plugin
 #: custom-gutenberg-blocks.php:4
-msgid "Three native blocks for calls to action, feature cards, and curated post grids."
+msgid "Native blocks for calls to action, feature cards, and curated post grids."
 msgstr ""
 
 #. Author of the plugin
@@ -29,12 +29,26 @@ msgstr ""
 msgid "Vasilis Zisis"
 msgstr ""
 
-#: custom-gutenberg-blocks.php:58
+#: custom-gutenberg-blocks.php:59
 msgid "Custom Gutenberg Blocks assets are missing. Run npm ci and npm run build in the plugin directory, or install the packaged ZIP."
 msgstr ""
 
+#: includes/featured-content-grid.php:171
 #: src/dynamic-posts-grid/render.php:47
 msgid "Untitled post"
+msgstr ""
+
+#: includes/featured-content-grid.php:20
+#: src/featured-content-grid/edit.js:21
+msgid "Latest insights"
+msgstr ""
+
+#: includes/featured-content-grid.php:258
+msgid "The category ID must be an integer."
+msgstr ""
+
+#: src/featured-content-grid/render.php:82
+msgid "Featured"
 msgstr ""
 
 #: src/call-to-action/edit.js:33
@@ -290,6 +304,7 @@ msgid "Display a responsive grid of posts from a single public post type."
 msgstr ""
 
 #: src/dynamic-posts-grid/block.json
+#: src/featured-content-grid/block.json
 msgctxt "block keyword"
 msgid "posts"
 msgstr ""
@@ -327,4 +342,241 @@ msgstr ""
 #: src/feature-card/block.json
 msgctxt "block keyword"
 msgid "card"
+msgstr ""
+
+#: src/featured-content-grid/block.json
+msgctxt "block title"
+msgid "Featured Content Grid"
+msgstr ""
+
+#: src/featured-content-grid/block.json
+msgctxt "block description"
+msgid "Display a selection of published posts in an editorial layout or a uniform grid."
+msgstr ""
+
+#: src/featured-content-grid/block.json
+msgctxt "block keyword"
+msgid "featured"
+msgstr ""
+
+#: src/featured-content-grid/block.json
+msgctxt "block keyword"
+msgid "grid"
+msgstr ""
+
+#: src/featured-content-grid/category-control.js:34
+msgid "All categories"
+msgstr ""
+
+#: src/featured-content-grid/category-control.js:43
+msgid "Unavailable category"
+msgstr ""
+
+#: src/featured-content-grid/category-control.js:44
+msgid "Saved category"
+msgstr ""
+
+#. translators: %1$s: category name, %2$d: category ID.
+#: src/featured-content-grid/category-control.js:56
+#, js-format
+msgid "%1$s (ID %2$d)"
+msgstr ""
+
+#: src/featured-content-grid/category-control.js:66
+msgid "Loading categories…"
+msgstr ""
+
+#: src/featured-content-grid/category-control.js:68
+msgid "Categories could not be loaded. Your selection has been kept."
+msgstr ""
+
+#: src/featured-content-grid/category-control.js:73
+msgid "The selected category is unavailable. Choose another category or All categories."
+msgstr ""
+
+#: src/featured-content-grid/category-control.js:82
+msgid "Category"
+msgstr ""
+
+#: src/featured-content-grid/category-control.js:111
+msgid "Retry categories"
+msgstr ""
+
+#: src/featured-content-grid/edit.js:35
+msgid "Section heading"
+msgstr ""
+
+#: src/featured-content-grid/edit.js:39
+msgid "Add a section heading…"
+msgstr ""
+
+#: src/featured-content-grid/edit.js:55
+msgid "Section description"
+msgstr ""
+
+#: src/featured-content-grid/edit.js:59
+msgid "Add a section description…"
+msgstr ""
+
+#: src/featured-content-grid/featured-control.js:14
+msgid "Featured selection is inactive in the uniform grid. Your selection is kept."
+msgstr ""
+
+#: src/featured-content-grid/featured-control.js:27
+msgid "Choose an article"
+msgstr ""
+
+#: src/featured-content-grid/featured-control.js:29
+msgid "Waiting for eligible articles"
+msgstr ""
+
+#: src/featured-content-grid/featured-control.js:34
+msgid "Unavailable article"
+msgstr ""
+
+#: src/featured-content-grid/featured-control.js:36
+msgid "No eligible articles"
+msgstr ""
+
+#: src/featured-content-grid/featured-control.js:54
+msgid "Featured selection"
+msgstr ""
+
+#: src/featured-content-grid/featured-control.js:58
+msgid "Automatic selection"
+msgstr ""
+
+#: src/featured-content-grid/featured-control.js:65
+msgid "Manual selection"
+msgstr ""
+
+#: src/featured-content-grid/featured-control.js:74
+msgid "The first eligible article in the selected sort order becomes featured."
+msgstr ""
+
+#: src/featured-content-grid/featured-control.js:78
+msgid "Choose an article from the current eligible results."
+msgstr ""
+
+#: src/featured-content-grid/featured-control.js:90
+msgid "Eligible article"
+msgstr ""
+
+#: src/featured-content-grid/featured-control.js:115
+msgid "Waiting for the preview to confirm eligible articles."
+msgstr ""
+
+#: src/featured-content-grid/featured-control.js:120
+msgid "The saved article is unavailable. The first eligible article will be featured when results are available."
+msgstr ""
+
+#: src/featured-content-grid/inspector.js:11
+msgid "Content settings"
+msgstr ""
+
+#: src/featured-content-grid/inspector.js:20
+msgid "Article count"
+msgstr ""
+
+#: src/featured-content-grid/inspector.js:24
+msgid "3 articles"
+msgstr ""
+
+#: src/featured-content-grid/inspector.js:31
+msgid "5 articles"
+msgstr ""
+
+#: src/featured-content-grid/inspector.js:38
+msgid "7 articles"
+msgstr ""
+
+#: src/featured-content-grid/inspector.js:52
+msgid "Sort order"
+msgstr ""
+
+#: src/featured-content-grid/inspector.js:56
+msgid "Newest first"
+msgstr ""
+
+#: src/featured-content-grid/inspector.js:63
+msgid "Oldest first"
+msgstr ""
+
+#: src/featured-content-grid/inspector.js:76
+msgid "Featured article"
+msgstr ""
+
+#: src/featured-content-grid/inspector.js:84
+msgid "Appearance"
+msgstr ""
+
+#: src/featured-content-grid/inspector.js:86
+msgid "Layout"
+msgstr ""
+
+#: src/featured-content-grid/inspector.js:90
+msgid "Featured editorial"
+msgstr ""
+
+#: src/featured-content-grid/inspector.js:97
+msgid "Uniform grid"
+msgstr ""
+
+#: src/featured-content-grid/inspector.js:109
+msgid "Card details"
+msgstr ""
+
+#: src/featured-content-grid/inspector.js:113
+msgid "Compact"
+msgstr ""
+
+#: src/featured-content-grid/inspector.js:117
+msgid "Detailed"
+msgstr ""
+
+#: src/featured-content-grid/preview.js:10
+msgid "Loading article preview…"
+msgstr ""
+
+#: src/featured-content-grid/preview.js:12
+msgid "Refreshing article preview…"
+msgstr ""
+
+#: src/featured-content-grid/preview.js:17
+msgid "No eligible articles match these settings."
+msgstr ""
+
+#: src/featured-content-grid/preview.js:30
+msgid "Article preview status"
+msgstr ""
+
+#: src/featured-content-grid/preview.js:44
+msgid "Retry preview"
+msgstr ""
+
+#: src/featured-content-grid/preview.js:57
+msgid "The article preview could not be updated. The previous preview is still shown."
+msgstr ""
+
+#: src/featured-content-grid/preview.js:61
+msgid "The article preview could not be loaded."
+msgstr ""
+
+#: src/featured-content-grid/render.php:99
+#: src/featured-content-grid/render.php:102
+msgid "Read article"
+msgstr ""
+
+#: src/featured-content-grid/inspector.js:123
+msgid "Shows the featured image when available, category, title, and Read article link."
+msgstr ""
+
+#: src/featured-content-grid/inspector.js:127
+msgid "Also shows the publication date and a short excerpt when available."
+msgstr ""
+
+#. translators: %1$s: visible link label, %2$s: article title.
+#: src/featured-content-grid/render.php:104
+#, php-format
+msgid "%1$s: %2$s"
 msgstr ""
