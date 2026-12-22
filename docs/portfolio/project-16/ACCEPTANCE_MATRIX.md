@@ -13,6 +13,12 @@ The [Stage 6C regression record](QUALITY_ASSURANCE.md#stage-6c-local-regression)
 adds current evidence for AC12, AC15, AC18, AC19, AC22, and AC23. The totals
 remain **22 PASS, 2 PARTIAL, and 0 FAIL**.
 
+Stage 7 repeated the floor package checks with the local v0.2.0 candidate.
+The [Stage 7 QA record](QUALITY_ASSURANCE.md#stage-7-release-candidate)
+updates AC01, AC02, AC12, AC13, AC17, and AC21–23 evidence. AC18 and AC24
+remain PARTIAL until the respective owner accessibility and gallery
+evidence is assessed.
+
 | ID | Requirement | Implementation | Test and environment | Result | Evidence and limitations |
 | --- | --- | --- | --- | --- | --- |
 | AC01 | Registration and inserter availability | block.json, index.js, plugin bootstrap | PHP registration fixture and editor save/reopen, source and ZIP | PASS | `tests/integration/featured-content-grid.php`, Chromium browser logs |

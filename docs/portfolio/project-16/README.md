@@ -12,6 +12,10 @@ same block can show a uniform grid or a compact card treatment. The eighth
 article is a draft that can be published briefly to demonstrate that the
 grid updates without editing or resaving its host page.
 
+Featured Content Grid is included in the prepared v0.2.0 plugin. See the
+[release notes](../../RELEASE_NOTES.md#v020--featured-content-grid) for
+installation, requirements, and the block's settings.
+
 - [Reproduce the local demonstration](DEMO_SETUP.md)
 - [Photographs and reuse terms](ASSET_CREDITS.md)
 - [Visual implementation and rendering](VISUAL_IMPLEMENTATION.md)

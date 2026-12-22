@@ -1,7 +1,7 @@
 {
   "name": "custom-gutenberg-blocks",
-  "version": "0.1.0",
-  "description": "Three native WordPress blocks for calls to action, feature cards, and curated post grids.",
+  "version": "0.2.0",
+  "description": "Four native WordPress blocks: Call to Action, Feature Card, Dynamic Posts Grid, and Featured Content Grid.",
   "author": "Vasilis Zisis",
   "license": "GPL-2.0-or-later",
   "keywords": [

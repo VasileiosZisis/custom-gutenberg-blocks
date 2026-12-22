@@ -1,5 +1,21 @@
 # Project 16 quality assurance
 
+## Stage 7 release candidate
+
+The local `custom-gutenberg-blocks-0.2.0.zip` contains 37 files and is
+49,633 bytes. SHA-256 is
+`4ae64d39d0c1f8fad1d975ca7b37d97ff02ea3f7f8d45ff48d65705825000aec`.
+The installed files matched the ZIP. Compared with Stage 6C, only the plugin
+header, distribution readme, four block metadata files, and generated
+manifest changed. The built editor JavaScript, styles, and render code match.
+
+Lint, 65 JavaScript unit tests, 15 PHP syntax checks, and the production
+build passed with the prepared tooling. On WordPress 6.8 and PHP 8.3.38
+with Twenty Twenty-Five 1.2, both PHP fixtures passed (146 Featured Content
+Grid assertions), all four blocks registered, and all four Chromium package
+workflows passed. Hosted CI and practical owner accessibility evidence
+remain pending. [Publication gates](../../RELEASE_CHECKLIST.md#v020-publication-gates)
+
 ## Stage 6C local regression
 
 Verification used WordPress 6.8, PHP 8.3.38, Twenty Twenty-Five 1.2, and

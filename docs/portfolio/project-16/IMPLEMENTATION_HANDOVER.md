@@ -1,5 +1,9 @@
 # Project 16 implementation handover
 
+This handover records the implementation baseline and its 0.1.0 verification
+artifacts. Stage 7 prepared v0.2.0 separately. See the [release notes](../../RELEASE_NOTES.md#v020--featured-content-grid)
+and [publication gates](../../RELEASE_CHECKLIST.md#v020-publication-gates).
+
 Featured Content Grid (`vz-blocks/featured-content-grid`) is the second portfolio demonstration for the [custom Gutenberg blocks gig](https://www.fiverr.com/vasilis_zisis/develop-custom-wordpress-gutenberg-blocks). The buyer-facing title is **Custom Dynamic WordPress Gutenberg Content Block**. The project demonstrates the Premium Dynamic Block package through the fictional Nexora consultancy.
 
 The local branch is `feature/featured-content-grid`. Its accepted main baseline is `6a9fff45365ad94fcec7c424f87c55367c4b5d73`, and its implementation and QA handover baseline is `79cf2369a4bed58a274428ced139f311c52bf089`. Stage 6C changes the runtime frozen at `ff2c0ae1267e14559dac94381c5e7b315584f833` only for preview retry focus and excerpt reading order. The plugin is **0.1.0**, with **0.2.0** proposed for Stage 7. Minimums are WordPress 6.8 and PHP 8.3. The PHP namespace is `VZ_Blocks`, the slug and text domain are `custom-gutenberg-blocks`, and the license is GPL-2.0-or-later.

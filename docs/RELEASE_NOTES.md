@@ -1,4 +1,25 @@
-# Custom Gutenberg Blocks v0.1.0 — Initial Release
+# Custom Gutenberg Blocks release notes
+
+## v0.2.0 — Featured Content Grid
+
+**Featured Content Grid** joins Call to Action, Feature Card, and Dynamic
+Posts Grid. It presents standard WordPress posts with category filtering,
+sorting, automatic or manual featured selection, and responsive featured
+and uniform layouts. Compact cards omit the date and excerpt. Detailed
+cards use an authored excerpt or safely extract a short excerpt from stored
+prose. The editor preview uses the native WordPress block renderer.
+
+Preview retry retains a predictable keyboard focus location, and automatic
+excerpts preserve quotation and citation reading order. PHP checkouts use LF
+and verification installs npm dependencies with lifecycle scripts disabled.
+
+Requires **WordPress 6.8+** and **PHP 8.3+**. Upload
+`custom-gutenberg-blocks-0.2.0.zip` through **Plugins → Add Plugin → Upload
+Plugin**, activate it, and choose **Featured Content Grid** in the inserter.
+See the [release checklist](RELEASE_CHECKLIST.md#v020-publication-gates) for
+the current publication gates and artifact procedure.
+
+## v0.1.0 — Initial Release
 
 Custom Gutenberg Blocks adds three native blocks for building content pages
 in the WordPress editor.

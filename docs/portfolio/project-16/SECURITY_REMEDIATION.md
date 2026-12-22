@@ -1,4 +1,50 @@
-# Stage 5F.1R security remediation
+# Project 16 security remediation
+
+## Stage 7 release reassessment
+
+On 2026-12-22, npm 11.16.0 under Node 24.18.0 reported 20 affected package
+entries across 11 distinct advisories (17 moderate, 3 low) with exit 1.
+The production-only npm audit reported zero with exit 0. Composer 2.11.4
+reported zero advisories and zero abandoned packages for the lock with exit 0.
+GHSA-c6wh-w8c3-cv3g was present in Stage 5F.1R and absent from the current npm
+output. Resolved dependency versions did not change.
+
+The four scoped `ws@8.23.4` overrides still cover the PHP WASM node and Xdebug
+bridge packages and webpack's dev server and middleware. The two remaining
+copies are `@wp-playground/cli → lighthouse → puppeteer-core → ws@8.23.1`
+and `@wordpress/scripts → webpack-bundle-analyzer → ws@7.5.14`.
+All four external advisories below cover those two copies, even though npm
+reported no high-severity entries. The affected optional tooling stays outside
+the Docker verification and production packaging paths.
+
+| Advisory | Severity | Fixed versions on the remaining branches |
+| --- | --- | --- |
+| [GHSA-w7p6-25gg-jppr](https://github.com/websockets/ws/security/advisories/GHSA-w7p6-25gg-jppr) | High | 8.23.2 and 7.5.15 |
+| [GHSA-rx28-c24h-x234](https://github.com/websockets/ws/security/advisories/GHSA-rx28-c24h-x234) | High | 8.23.2 and 7.5.15 |
+| [GHSA-8862-65x6-997w](https://github.com/websockets/ws/security/advisories/GHSA-8862-65x6-997w) | High | 8.23.4 and 7.5.16 |
+| [GHSA-25qv-j4h4-x525](https://github.com/websockets/ws/security/advisories/GHSA-25qv-j4h4-x525) | High | 8.23.4 and 7.5.16 |
+
+| Remaining audit findings | Locked path and exposure | Candidate remediation for separately authorized evaluation |
+| --- | --- | --- |
+| GHSA-2xp8-p559-r942, GHSA-4x64-245j-54h4, GHSA-9j36-46c5-8qff (moderate) | `@wordpress/scripts → cssnano/SVGR → postcss-svgo/svgo → css-select/css-what`. Relevant when the build processes contributed CSS or SVG. | Use compatible optimizer parents that resolve `css-what` 8.1.0 or later. Compare emitted CSS and ZIP contents. |
+| GHSA-4mjr-xmp4-gh2g, GHSA-6pq8-jhm2-2vcw (moderate) | `@wordpress/env → Playground CLI → express → qs`. Optional HTTP tooling. | Compatible Express path to `qs` 6.16.1 or later. |
+| GHSA-3g3m-2fjr-6pw4, GHSA-c859-jr93-m5j4, GHSA-g3hv-75wg-m249 (moderate) | `wp-env → rimraf → glob/minimatch` and `wp-scripts → markdownlint-cli → minimatch`. Development and CI file traversal. | Update compatible parents to `glob` 13.0.7 or later and `minimatch` 11.0.8 or later. |
+| GHSA-r3ph-w7gj-g6xm, GHSA-r4xh-jqrq-34v2 (moderate), GHSA-238p-pmpm-9mq7 (low) | `wp-scripts → markdownlint-cli` and its Markdown parser chain. Relevant when that tooling processes Markdown or its configuration. | Compatible parents with `js-yaml` 5.4.1+, `smol-toml` 1.9.0+, and `katex` 0.18.2+. |
+
+All three hosted jobs use `npm ci --ignore-scripts`. Continue using Docker,
+limit optional Playground and hot reload to trusted interfaces, avoid the
+affected Lighthouse/Puppeteer and analyzer paths, build from reviewed inputs,
+and reinspect emitted files after tooling changes. Builds on pull requests
+still process contributed sources. Use the reviewed release commit and its
+verified artifact for publication.
+
+**Publication gate.** Seek an explicit owner decision on the remaining
+development risks under these controls. The earlier acceptance was temporary.
+If remediation is required before publication, evaluate compatible parent
+updates or narrowly pin the two remaining `ws` copies to 8.23.4 and 7.5.16
+under separate authorization, then re-audit and verify affected paths.
+
+## Stage 5F.1R record
 
 Stage 5F.2 verified global Composer 2.11.4 and recorded the owner's conditional acceptance of the assessed moderate and low advisories and the four separately identified publisher advisories. The record below describes the Stage 5F.1R status at that time. [Current security disposition](IMPLEMENTATION_HANDOVER.md#security-disposition-and-ci) · [Composer verification](IMPLEMENTATION_HANDOVER.md#stage-5f2-verification)
 

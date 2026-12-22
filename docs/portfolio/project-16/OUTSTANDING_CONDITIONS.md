@@ -1,5 +1,12 @@
 # Stage 5F.1 outstanding conditions
 
+Stage 7 prepared v0.2.0 locally. AC18 stays PARTIAL until the owner records
+practical frontend, Inspector, and corrected retry observations. AC24 stays
+PARTIAL until the Stage 8 gallery is complete. Native Safari remains untested,
+and the Windows Playwright WebKit sequential-link limitation still applies.
+Hosted CI and an explicit owner security disposition are publication gates.
+[Current security reassessment](SECURITY_REMEDIATION.md#stage-7-release-reassessment)
+
 Stage 5F.2 verified the updated Composer 2.11.4 installation and records the owner's temporary advisory acceptance. The assessment below preserves the Stage 5F.1 findings and manual accessibility checklist. [Current security disposition](IMPLEMENTATION_HANDOVER.md#security-disposition-and-ci) · [Composer verification](IMPLEMENTATION_HANDOVER.md#stage-5f2-verification)
 
 The [Stage 5F.1R remediation record](SECURITY_REMEDIATION.md) supersedes

@@ -35,10 +35,17 @@ This self-initiated demonstration uses the existing plugin; the Nexora page, tem
 | **Call to Action** | A short message with a clear next step | Insert **Call to Action**, enter the headline and supporting text, then set the link text and destination in the sidebar. Use the block toolbar for text alignment and Styles for colors. |
 | **Feature Card** | An illustrated introduction to a topic, service, or resource | Insert **Feature Card**, add the heading and description, and choose an optional image from the Media Library. Set the heading level, image position, accent, alt text, and optional link. The Styles panel supports native colors and radius when the theme enables those controls. |
 | **Dynamic Posts Grid** | A section that stays current as posts are published | Insert **Dynamic Posts Grid**. In **Query**, choose Posts or an eligible public custom post type, the number of items, and sort order. In **Display**, set the maximum columns and heading level, and toggle images, dates, and authored excerpts. |
+| **Featured Content Grid** (0.2.0) | A responsive editorial showcase for standard WordPress posts | Insert **Featured Content Grid**. Use **Content settings** to filter by category and set the count and sort order. In **Featured article**, use automatic selection or choose an eligible article. In **Appearance**, choose featured or uniform layout and Compact or Detailed cards. |
 
 Use the block inserter on a post or page to find each block by name. The
 [Grid Inspector screenshot](docs/screenshots/grid-inspector.png) shows the
 Query and Display panels next to the populated preview.
+
+Featured Content Grid updates as eligible posts change. A missing image is
+omitted, an empty result hides the public grid, and an unavailable manual
+selection falls back to the first result while preserving the saved choice.
+Detailed cards use an authored excerpt or a short excerpt generated from stored
+prose. [Featured Content Grid project notes](docs/portfolio/project-16/README.md)
 
 ## Field Guide demo
 
@@ -70,8 +77,10 @@ conditions and image credits.
 2. With WordPress 6.8 or newer and PHP 8.3 or newer, open **Plugins → Add
    Plugin → Upload Plugin**, select the ZIP, then choose **Install Now** and
    **Activate Plugin**.
-3. Open a post or page and insert the blocks. See the [release notes](docs/RELEASE_NOTES.md)
-   and [checksum file](SHA256SUMS.txt) for the verified package.
+3. Open a post or page and insert the blocks. See the [v0.1.0 release notes](docs/RELEASE_NOTES.md#v010--initial-release)
+   and [checksum file](SHA256SUMS.txt) for the published package. Read the
+   [v0.2.0 notes](docs/RELEASE_NOTES.md#v020--featured-content-grid) for the
+   Featured Content Grid version prepared for publication.
 
 ## How it works
 
