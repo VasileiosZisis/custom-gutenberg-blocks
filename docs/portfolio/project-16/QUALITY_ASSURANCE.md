@@ -2,6 +2,18 @@
 
 ## Stage 7 release candidate
 
+The WebSocket follow-up rebuilt v0.2.0 after a clean script-disabled npm
+install. The corrected ZIP is
+`.local-tools/stage-7-ws-remediation/custom-gutenberg-blocks-0.2.0.zip`.
+It contains 37 files and is 49,633 bytes. SHA-256 is
+`ade96588d125cdf7c10196672b58f4d5846da6dcc79641eeb4b9a9fd8cfb73ea`.
+Every uncompressed member matches the original Stage 7 candidate below.
+Lint and 65 JavaScript unit tests passed. A fresh ZIP-only installation on
+WordPress 6.8 and PHP 8.3.38 registered all four blocks and matched the
+archive inventory and bytes. Both PHP fixtures passed (146 Featured Content
+Grid assertions), as did all four installed-package Chromium workflows.
+[WebSocket remediation and residual risks](SECURITY_REMEDIATION.md#stage-7-websocket-follow-up)
+
 The local `custom-gutenberg-blocks-0.2.0.zip` contains 37 files and is
 49,633 bytes. SHA-256 is
 `4ae64d39d0c1f8fad1d975ca7b37d97ff02ea3f7f8d45ff48d65705825000aec`.

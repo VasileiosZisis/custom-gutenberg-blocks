@@ -1,5 +1,24 @@
 # Project 16 security remediation
 
+## Stage 7 WebSocket follow-up
+
+The owner declined the four high-severity publisher advisory risks. Two
+additional overrides pin `ws@8.23.4` under `puppeteer-core@26.0.0` and
+`ws@7.5.16` under `webpack-bundle-analyzer@4.10.2`. Puppeteer is reached
+through `@wordpress/scripts → @wordpress/e2e-test-utils-playwright → lighthouse`.
+All four existing overrides remain in place. npm coalesced five edges onto
+`8.23.4`, while the analyzer resolves its own `7.5.16`. The lockfile
+comparison found no changes to unrelated dependencies.
+
+On 2026-12-22, a clean disposable install with Node 24.18.0, npm 11.16.0
+and `npm ci --ignore-scripts` resolved all six edges and passed
+`npm ls ws --all`. Publisher and registry checks confirmed the two
+installed versions cover the four high advisories listed below. The fresh
+full npm audit still showed 20 affected development entries across 11
+advisories (17 moderate, 3 low, exit 1). The production audit returned zero
+findings (exit 0). The remaining findings require a separate release
+disposition.
+
 ## Stage 7 release reassessment
 
 On 2026-12-22, npm 11.16.0 under Node 24.18.0 reported 20 affected package
@@ -9,13 +28,12 @@ reported zero advisories and zero abandoned packages for the lock with exit 0.
 GHSA-c6wh-w8c3-cv3g was present in Stage 5F.1R and absent from the current npm
 output. Resolved dependency versions did not change.
 
-The four scoped `ws@8.23.4` overrides still cover the PHP WASM node and Xdebug
-bridge packages and webpack's dev server and middleware. The two remaining
-copies are `@wp-playground/cli → lighthouse → puppeteer-core → ws@8.23.1`
-and `@wordpress/scripts → webpack-bundle-analyzer → ws@7.5.14`.
-All four external advisories below cover those two copies, even though npm
-reported no high-severity entries. The affected optional tooling stays outside
-the Docker verification and production packaging paths.
+At the initial reassessment, the four scoped `ws@8.23.4` overrides covered
+the PHP WASM node and Xdebug bridge packages and webpack's dev server and
+middleware. The two affected copies were `ws@8.23.1` under Puppeteer and
+`ws@7.5.14` under webpack-bundle-analyzer. All four external advisories
+below covered those copies, even though npm reported no high-severity entries.
+The verification uses Docker and the ordinary production packaging commands.
 
 | Advisory | Severity | Fixed versions on the remaining branches |
 | --- | --- | --- |
@@ -39,10 +57,8 @@ still process contributed sources. Use the reviewed release commit and its
 verified artifact for publication.
 
 **Publication gate.** Seek an explicit owner decision on the remaining
-development risks under these controls. The earlier acceptance was temporary.
-If remediation is required before publication, evaluate compatible parent
-updates or narrowly pin the two remaining `ws` copies to 8.23.4 and 7.5.16
-under separate authorization, then re-audit and verify affected paths.
+moderate and low development risks under these controls. The WebSocket
+follow-up above records the resolution of the four high advisories.
 
 ## Stage 5F.1R record
 
