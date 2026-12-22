@@ -3,17 +3,46 @@
 [![License GPL-2.0-or-later](https://img.shields.io/badge/license-GPL--2.0--or--later-blue)](LICENSE)
 ![WordPress 6.8 or newer](https://img.shields.io/badge/WordPress-6.8%2B-3858e9)
 ![PHP 8.3 or newer](https://img.shields.io/badge/PHP-8.3%2B-777bb4)
+[![Release v0.2.0](https://img.shields.io/badge/release-v0.2.0-blue)](https://github.com/VasileiosZisis/custom-gutenberg-blocks/releases/tag/v0.2.0)
 [![Verify plugin on main](https://github.com/VasileiosZisis/custom-gutenberg-blocks/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/VasileiosZisis/custom-gutenberg-blocks/actions/workflows/verify.yml)
 
-A native WordPress plugin for building calls to action, illustrated feature
-sections, and automatically updated post grids in the block editor.
+A native WordPress plugin with four reusable Gutenberg blocks for calls to
+action, illustrated feature sections, dynamic post grids, and editorial
+featured content. Built with React, JavaScript, PHP, SCSS and the native
+WordPress Block API, without a third-party page builder.
 
-Vasilis Zisis built this self-initiated portfolio project to demonstrate how
-custom blocks can give site editors purpose-built controls that fit WordPress.
+Developed by Vasilis Zisis as a self-initiated portfolio project to demonstrate
+purpose-built editor controls, reusable block architecture, and dynamic
+WordPress data integration.
 
-## Featured portfolio showcase — Nexora
+**Latest release: v0.2.0** · [Download plugin ZIP](https://github.com/VasileiosZisis/custom-gutenberg-blocks/releases/download/v0.2.0/custom-gutenberg-blocks-0.2.0.zip) · [SHA-256 checksum](https://github.com/VasileiosZisis/custom-gutenberg-blocks/releases/download/v0.2.0/SHA256SUMS.txt) · [Installation](#install)
 
-Nexora is a fictional business consultancy created to demonstrate the native Call to Action block in a realistic services page. Two independently configured CTA instances showcase inline content editing, link settings, native colors and alignment, semantic static HTML, and responsive styling without a third-party page builder.
+## Portfolio showcases — Nexora
+
+Nexora is a fictional business consultancy used in two completed,
+self-initiated demonstrations of native WordPress block development.
+
+### Dynamic Featured Content Grid (Project 16)
+
+The Insights & Resources page presents real WordPress articles in a
+responsive editorial grid. Editors configure category, article count,
+sorting, featured selection, layout and card density directly in Gutenberg.
+Publishing an eligible article refreshes the grid without resaving the page.
+
+![Nexora Insights page showing the Featured Content Grid with one featured article and two supporting cards](docs/portfolio/project-16/screenshots/01-dynamic-gutenberg-content-block.png)
+
+- [Frontend showcase](docs/portfolio/project-16/screenshots/01-dynamic-gutenberg-content-block.png)
+- [Configure directly in Gutenberg](docs/portfolio/project-16/screenshots/02-configure-directly-in-gutenberg.png)
+- [Automatic content updates — before and after publishing](docs/portfolio/project-16/screenshots/03-real-wordpress-data-dynamic-results.png)
+- [Desktop and mobile presentation](docs/portfolio/project-16/screenshots/04-built-for-every-screen.png)
+
+[Case study](docs/portfolio/project-16/README.md) · [Screenshot provenance](docs/portfolio/project-16/SCREENSHOTS.md) · [Fiverr portfolio project](https://www.fiverr.com/users/vasilis_zisis/portfolio/NmIyYTY1Y2RkYmJjZTg0OWU5YmQ4MGI0)
+
+### Static Call to Action (Project 15)
+
+The Services page demonstrates two independently configured CTA instances
+with inline content editing, link settings, native colors and alignment,
+semantic static HTML, and responsive styling.
 
 ![Nexora services page showing the finished Gutenberg CTA block](docs/portfolio/project-15/screenshots/01-custom-gutenberg-cta-frontend.png)
 
@@ -22,9 +51,13 @@ Nexora is a fictional business consultancy created to demonstrate the native Cal
 - [Color and alignment customization](docs/portfolio/project-15/screenshots/03-gutenberg-block-customization.png)
 - [Desktop and mobile presentation](docs/portfolio/project-15/screenshots/04-responsive-gutenberg-cta.png)
 
-[Read the Nexora case study](docs/portfolio/project-15/README.md) · [View the published Fiverr portfolio project](https://www.fiverr.com/users/vasilis_zisis/portfolio/NmIyNjk0YzZmMzA0YTM4NDU5N2JjOTI0)
+[Case study](docs/portfolio/project-15/README.md) · [Screenshot provenance](docs/portfolio/project-15/SCREENSHOTS.md) · [Fiverr portfolio project](https://www.fiverr.com/users/vasilis_zisis/portfolio/NmIyNjk0YzZmMzA0YTM4NDU5N2JjOTI0)
 
-This self-initiated demonstration uses the existing plugin; the Nexora page, templates and photography are demonstration assets, not part of the installable plugin.
+Both showcases use genuine WordPress frontend and editor captures. Their
+Nexora pages, templates and photography are demonstration assets, not part
+of the installable plugin.
+
+[Custom Gutenberg block development on Fiverr](https://www.fiverr.com/vasilis_zisis/develop-custom-wordpress-gutenberg-blocks)
 
 ---
 
@@ -49,7 +82,8 @@ prose. [Featured Content Grid project notes](docs/portfolio/project-16/README.md
 
 ## Field Guide demo
 
-The Native Plant Field Guide uses all three blocks in one page.
+The original Native Plant Field Guide demonstrates the three blocks introduced
+in v0.1.0 on one page.
 
 ![The Native Plant Field Guide open in the WordPress editor, with the Feature Card selected and its layout, image and link settings visible](docs/screenshots/editor.png)
 
@@ -71,16 +105,17 @@ conditions and image credits.
 
 ## Install
 
-1. Download `custom-gutenberg-blocks-0.1.0.zip` from the Assets section on
-   [GitHub Releases](https://github.com/VasileiosZisis/custom-gutenberg-blocks/releases).
-   Use the named plugin ZIP. GitHub also provides source archives for the tag.
+1. Download [`custom-gutenberg-blocks-0.2.0.zip`](https://github.com/VasileiosZisis/custom-gutenberg-blocks/releases/download/v0.2.0/custom-gutenberg-blocks-0.2.0.zip)
+   from the [v0.2.0 release](https://github.com/VasileiosZisis/custom-gutenberg-blocks/releases/tag/v0.2.0).
+   Use the named plugin ZIP, not the automatically generated source archive.
+   The [published SHA-256 checksum](https://github.com/VasileiosZisis/custom-gutenberg-blocks/releases/download/v0.2.0/SHA256SUMS.txt)
+   verifies the downloaded package.
 2. With WordPress 6.8 or newer and PHP 8.3 or newer, open **Plugins → Add
    Plugin → Upload Plugin**, select the ZIP, then choose **Install Now** and
    **Activate Plugin**.
-3. Open a post or page and insert the blocks. See the [v0.1.0 release notes](docs/RELEASE_NOTES.md#v010--initial-release)
-   and [checksum file](SHA256SUMS.txt) for the published package. Read the
-   [v0.2.0 notes](docs/RELEASE_NOTES.md#v020--featured-content-grid) for the
-   Featured Content Grid version prepared for publication.
+3. Open a post or page and insert any of the four blocks. See the
+   [v0.2.0 release notes](docs/RELEASE_NOTES.md#v020--featured-content-grid)
+   or [earlier releases](https://github.com/VasileiosZisis/custom-gutenberg-blocks/releases) for version history.
 
 ## How it works
 
@@ -90,13 +125,14 @@ separate editor styles using `@wordpress/scripts`.
 
 The Call to Action and Feature Card are static blocks. They save semantic
 HTML in the post so the content remains readable after plugin deactivation.
-The Dynamic Posts Grid is rendered by PHP when the page loads. Its editor
-preview uses the same PHP template through Core's block-renderer API, with
-noninteractive titles in the editor and links on the frontend.
+Dynamic Posts Grid and Featured Content Grid are rendered by PHP when the
+page loads. Their editor previews use Core's block-renderer API, keeping
+editor content noninteractive while providing article links on the frontend.
 
-The grid restricts queries to eligible public post types and published,
-password-free posts. It bounds item counts, validates choices, and escapes
-rendered output. The blocks use semantic headings and lists, visible link
+Dynamic Posts Grid restricts queries to eligible public post types;
+Featured Content Grid uses standard WordPress posts. Both exclude unpublished
+and password-protected content, bound item counts, validate choices, and
+escape rendered output. The blocks use semantic headings and lists, visible link
 focus, image alt text controls, and responsive, right-to-left-aware layouts.
 See the [architecture](docs/ARCHITECTURE.md) and [code review](docs/CODE_REVIEW.md).
 
@@ -138,24 +174,33 @@ site, or `npm run wp-env -- stop` for the development site. See the
 
 ## Verified compatibility
 
-All rows passed the PHP integration suite and four Chromium tests on
-single-site WordPress with the built-in editor.
+The v0.2.0 release passed all eight hosted verification jobs: code quality,
+six WordPress/PHP profiles, and clean installation of the packaged plugin.
+The final portfolio commit passed the same workflow.
 
 | WordPress | PHP tested | Coverage |
 | --- | --- | --- |
-| 6.8 | 8.3.37 | Exact minimum and verified ZIP installation |
-| 6.8.13 | 8.3.37, 8.4.28 | Block theme and Twenty Twenty-One classic-theme coverage across the two rows |
-| 7.1.5 | 8.3.37, 8.4.28, 8.5.13 | Verified ZIP installation on PHP 8.3.37 and compatibility coverage on the other PHP versions |
+| 6.8 | 8.3 | Exact minimum and installed-package verification |
+| 6.8.13 | 8.3, 8.4 | Block theme and Twenty Twenty-One classic-theme coverage |
+| 7.1.5 | 8.3, 8.4, 8.5 | PHP integration and Chromium compatibility |
 
-The [QA report](docs/QA_REPORT.md#release-remediation) records the exact
-versions, CI results, and activation checks. Physical screen-reader testing
-remains manual. Sites using membership or content-restriction plugins should
-verify that their rules apply to grid results. See the
-[known limitations](docs/KNOWN_LIMITATIONS.md) for untested themes,
-environments, and runtime combinations.
+Project 16 completed **24 acceptance criteria (24 PASS, 0 PARTIAL, 0 FAIL)**,
+including editor persistence, safe dynamic rendering, responsive layouts,
+keyboard navigation, practical Windows Narrator checks in Edge, and genuine
+portfolio captures.
+
+- [Release verification (8/8 jobs)](https://github.com/VasileiosZisis/custom-gutenberg-blocks/actions/runs/51028211197)
+- [Final portfolio verification (8/8 jobs)](https://github.com/VasileiosZisis/custom-gutenberg-blocks/actions/runs/51050681067)
+- [Project 16 acceptance matrix](docs/portfolio/project-16/ACCEPTANCE_MATRIX.md)
+- [Accessibility results and documented limitations](docs/portfolio/project-16/OUTSTANDING_CONDITIONS.md)
+- [Development dependency security assessment and release decision](docs/portfolio/project-16/SECURITY_REMEDIATION.md)
+
+Native Safari remains untested. Sites using membership or content-restriction
+plugins should verify that their rules apply to grid results. See the
+[known limitations](docs/KNOWN_LIMITATIONS.md) for additional boundaries.
 
 ## License and author
 
 [GPL-2.0-or-later](LICENSE). By **Vasilis Zisis**.
 
-[Read the portfolio case study](docs/PORTFOLIO.md).
+[Original Field Guide case study (v0.1.0)](docs/PORTFOLIO.md).
