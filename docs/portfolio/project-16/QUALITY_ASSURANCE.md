@@ -25,8 +25,10 @@ Lint, 65 JavaScript unit tests, 15 PHP syntax checks, and the production
 build passed with the prepared tooling. On WordPress 6.8 and PHP 8.3.38
 with Twenty Twenty-Five 1.2, both PHP fixtures passed (146 Featured Content
 Grid assertions), all four blocks registered, and all four Chromium package
-workflows passed. Hosted CI and practical owner accessibility evidence
-remain pending. [Publication gates](../../RELEASE_CHECKLIST.md#v020-publication-gates)
+workflows passed. The owner subsequently passed practical frontend, Inspector,
+and preview retry checks with Windows Narrator in Edge on the disposable
+Stage 7 site. Hosted CI remains pending.
+[Practical results](OUTSTANDING_CONDITIONS.md#stage-7-practical-accessibility-results) · [Publication gates](../../RELEASE_CHECKLIST.md#v020-publication-gates)
 
 ## Stage 6C local regression
 
@@ -68,9 +70,9 @@ its PHP helper, and the translation catalog. Both retained Stage 5 archives
 preserve their recorded checksums. The original blocks' packaged members
 match the Stage 5F.1R ZIP byte for byte.
 
-AC18 remains partial pending practical screen-reader, Inspector and retry
-checks. Native Safari remains untested. F-005 and security reassessment
-remain Stage 7 work, and AC24 remains partial until the Stage 8 gallery.
+At the end of Stage 6C, practical screen-reader, Inspector and retry checks
+were pending for AC18. Native Safari remained untested. F-005 and security
+reassessment were still Stage 7 work, and AC24 was partial pending the gallery.
 
 ## Stage 5E quality assurance
 

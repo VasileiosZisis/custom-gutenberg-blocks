@@ -2,9 +2,12 @@
 
 ## v0.2.0 publication gates
 
-1. Record the owner's explicit residual-risk decision for the current
-   advisory set and review the practical accessibility evidence or its
-   outstanding disposition. See the [security reassessment](portfolio/project-16/SECURITY_REMEDIATION.md#stage-7-release-reassessment)
+1. The owner approved the WebSocket remediation and accepted the remaining
+   17 moderate and 3 low development findings for v0.2.0 under the documented
+   exposure restrictions. The owner passed the practical accessibility checks
+   with Windows Narrator and Edge, approved AC18 as PASS, and accepted the
+   completed Stage 7 local release preparation. See the
+   [security decision](portfolio/project-16/SECURITY_REMEDIATION.md#stage-7-release-reassessment)
    and [acceptance matrix](portfolio/project-16/ACCEPTANCE_MATRIX.md).
 2. After remote authorization, push the prepared feature branch and open a
    pull request against main. Verify the quality, six WordPress profiles,

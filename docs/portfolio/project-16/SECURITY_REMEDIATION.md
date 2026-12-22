@@ -11,13 +11,15 @@ All four existing overrides remain in place. npm coalesced five edges onto
 comparison found no changes to unrelated dependencies.
 
 On 2026-12-22, a clean disposable install with Node 24.18.0, npm 11.16.0
-and `npm ci --ignore-scripts` resolved all six edges and passed
-`npm ls ws --all`. Publisher and registry checks confirmed the two
+and `npm ci --ignore-scripts` resolved all six edges. The recorded
+`npm ls ws --all` exit code was **0**. The installed tree resolved
+`@php-wasm/node`, `@php-wasm/xdebug-bridge`, `webpack-dev-server`,
+`webpack-dev-middleware`, and `puppeteer-core` to `ws@8.23.4`, and
+`webpack-bundle-analyzer` to `ws@7.5.16`. Publisher and registry checks confirmed the two
 installed versions cover the four high advisories listed below. The fresh
 full npm audit still showed 20 affected development entries across 11
 advisories (17 moderate, 3 low, exit 1). The production audit returned zero
-findings (exit 0). The remaining findings require a separate release
-disposition.
+findings (exit 0).
 
 ## Stage 7 release reassessment
 
@@ -56,9 +58,11 @@ and reinspect emitted files after tooling changes. Builds on pull requests
 still process contributed sources. Use the reviewed release commit and its
 verified artifact for publication.
 
-**Publication gate.** Seek an explicit owner decision on the remaining
-moderate and low development risks under these controls. The WebSocket
-follow-up above records the resolution of the four high advisories.
+**Owner decision for v0.2.0.** The owner approved the completed WebSocket
+remediation and explicitly accepted the remaining 17 moderate and 3 low
+development dependency findings for v0.2.0 under the exposure controls
+above. This decision covers the assessed dependency set for this version.
+Reassess if the dependency set, tooling, inputs, or exposure changes.
 
 ## Stage 5F.1R record
 

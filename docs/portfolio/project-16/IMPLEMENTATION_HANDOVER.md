@@ -218,9 +218,9 @@ Stage 5F.1R evidence names above live under ignored `.local-tools/stage-5f1r/`. 
 
 The default themes follow the source/package setup without the classic override. Patch-level default theme numbers recorded during Stage 5E are in the [historical matrix](QUALITY_ASSURANCE.md#compatibility-rtl-and-package-integrity). Browser testing across every profile and native Safari remain unverified.
 
-Accessibility evidence covers scoped axe, headings, alt text, visible featured status, destination-specific link names, one navigation focus stop per valid card, noninteractive preview, keyboard traversal and visible focus. It also covers 320 CSS pixel reflow, native 200% zoom, enlarged root text and increased text spacing, emulated forced colors/reduced motion, RTL and automated Gutenberg focus retention. On Windows, Playwright WebKit skips even plain links in native sequential focus, while its programmatic focus and tab-index checks passed. Practical frontend and Gutenberg screen-reader and manual Inspector checks remain open. No demonstrated plugin-specific defect requires runtime changes. [Owner-assisted checklist](OUTSTANDING_CONDITIONS.md#owner-assisted-verification)
+Accessibility evidence covers scoped axe, headings, alt text, visible featured status, destination-specific link names, one navigation focus stop per valid card, noninteractive preview, keyboard traversal and visible focus. It also covers 320 CSS pixel reflow, native 200% zoom, enlarged root text and increased text spacing, emulated forced colors/reduced motion, RTL and automated Gutenberg focus retention. On Windows, Playwright WebKit skips even plain links in native sequential focus, while its programmatic focus and tab-index checks passed. The owner passed practical frontend, Inspector and preview retry checks in Stage 7 with Windows Narrator and Edge. [Practical results](OUTSTANDING_CONDITIONS.md#stage-7-practical-accessibility-results)
 
-The [24-row acceptance matrix](ACCEPTANCE_MATRIX.md) is 22 PASS, two PARTIAL and zero FAIL. AC18 remains partial for manual accessibility and AC24 for Stage 8 gallery evidence.
+The [24-row acceptance matrix](ACCEPTANCE_MATRIX.md) is 23 PASS, one PARTIAL and zero FAIL. AC24 remains partial pending Stage 8 gallery evidence.
 
 ## Retained package and operator instructions
 

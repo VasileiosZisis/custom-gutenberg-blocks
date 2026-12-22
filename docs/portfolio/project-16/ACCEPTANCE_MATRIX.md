@@ -15,9 +15,9 @@ remain **22 PASS, 2 PARTIAL, and 0 FAIL**.
 
 Stage 7 repeated the floor package checks with the local v0.2.0 candidate.
 The [Stage 7 QA record](QUALITY_ASSURANCE.md#stage-7-release-candidate)
-updates AC01, AC02, AC12, AC13, AC17, and AC21–23 evidence. AC18 and AC24
-remain PARTIAL until the respective owner accessibility and gallery
-evidence is assessed.
+updates AC01, AC02, AC12, AC13, AC17, and AC21–23 evidence. The owner’s practical
+accessibility checks complete AC18. The current totals are **23 PASS, 1 PARTIAL,
+and 0 FAIL**, with AC24 pending gallery evidence.
 
 | ID | Requirement | Implementation | Test and environment | Result | Evidence and limitations |
 | --- | --- | --- | --- | --- | --- |
@@ -38,7 +38,7 @@ evidence is assessed.
 | AC15 | Missing images and excerpts | render.php, image and excerpt helpers | Mixed image fixtures, safe fallback, and native Quote order and truncation | PASS | Visual and PHP fixtures, plus HTTP output from the corrected ZIP |
 | AC16 | Empty and partial result sets | render.php and get_featured_grid_groups | 0–5 and 7 in focused browser cases, plus 6 in PHP | PASS | Visual and PHP fixtures |
 | AC17 | Reflow at 320 CSS pixels | style.scss and editor.scss | Natural page width, overflow and text-spacing overrides | PASS | Visual fixture and Nexora scans |
-| AC18 | Keyboard and accessibility | render.php, preview.js and shared/editor styles | Stage 5E scoped axe, focus and reflow, Stage 5F.1 native Brave 200% zoom and public keyboard traversal, and Stage 6C keyboard retry | PARTIAL | Practical screen-reader, manual Gutenberg Inspector, and owner-assisted corrected retry checks remain open. Native Safari remains untested. Windows Playwright WebKit skips even plain links during sequential focus. [Outstanding conditions](OUTSTANDING_CONDITIONS.md) |
+| AC18 | Keyboard and accessibility | render.php, preview.js and shared/editor styles | Stage 5E scoped axe, focus and reflow, Stage 5F.1 native Brave 200% zoom and public keyboard traversal, Stage 6C keyboard retry, and Stage 7 Windows Narrator with Edge | PASS | The owner passed frontend navigation, Gutenberg Inspector controls, and preview retry. Native Safari remains untested. Windows Playwright WebKit skips even plain links during sequential focus. [Stage 7 practical results](OUTSTANDING_CONDITIONS.md#stage-7-practical-accessibility-results) |
 | AC19 | Safe attributes and content | get_featured_grid_settings, excerpt and URL helpers, preview-response.js | Strict normalized types, bounded excerpts, output and Core permissions checks | PASS | PHP and unit fixtures. Stage 6C verifies the rejected Core view context and successful edit response shape separately. |
 | AC20 | One bounded content query | get_featured_grid_query_args/posts | `pre_get_posts` instruments one query per valid block and zero for invalid category | PASS | PHP fixture. Counts `WP_Query` calls, not SQL statements. |
 | AC21 | Original three blocks | Original block sources and shared bootstrap | Source and package browser workflows, released source comparison, Project 15 reproduction | PASS | Original fixtures and `project-15-regression.json` |
