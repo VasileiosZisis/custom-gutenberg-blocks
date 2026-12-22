@@ -220,7 +220,9 @@ The default themes follow the source/package setup without the classic override.
 
 Accessibility evidence covers scoped axe, headings, alt text, visible featured status, destination-specific link names, one navigation focus stop per valid card, noninteractive preview, keyboard traversal and visible focus. It also covers 320 CSS pixel reflow, native 200% zoom, enlarged root text and increased text spacing, emulated forced colors/reduced motion, RTL and automated Gutenberg focus retention. On Windows, Playwright WebKit skips even plain links in native sequential focus, while its programmatic focus and tab-index checks passed. The owner passed practical frontend, Inspector and preview retry checks in Stage 7 with Windows Narrator and Edge. [Practical results](OUTSTANDING_CONDITIONS.md#stage-7-practical-accessibility-results)
 
-The [24-row acceptance matrix](ACCEPTANCE_MATRIX.md) is 23 PASS, one PARTIAL and zero FAIL. AC24 remains partial pending Stage 8 gallery evidence.
+The [24-row acceptance matrix](ACCEPTANCE_MATRIX.md) is 24 PASS, zero PARTIAL
+and zero FAIL. The owner approved all four Stage 8 gallery compositions.
+[Screenshot provenance and restoration record](SCREENSHOTS.md)
 
 ## Retained package and operator instructions
 

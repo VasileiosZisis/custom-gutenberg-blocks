@@ -12,7 +12,7 @@ same block can show a uniform grid or a compact card treatment. The eighth
 article is a draft that can be published briefly to demonstrate that the
 grid updates without editing or resaving its host page.
 
-Featured Content Grid is included in the prepared v0.2.0 plugin. See the
+Featured Content Grid is included in the published v0.2.0 plugin. See the
 [release notes](../../RELEASE_NOTES.md#v020--featured-content-grid) for
 installation, requirements, and the block's settings.
 
@@ -22,6 +22,14 @@ installation, requirements, and the block's settings.
 - [Verification evidence](VERIFICATION.md)
 - [PHP foundation](PHP_FOUNDATION.md) and [editor architecture](EDITOR_IMPLEMENTATION.md)
 
+## Approved gallery
+
+- [01 · Dynamic Gutenberg Content Block](screenshots/01-dynamic-gutenberg-content-block.png)
+- [02 · Configure Directly in Gutenberg](screenshots/02-configure-directly-in-gutenberg.png)
+- [03 · Real WordPress Data, Dynamic Results](screenshots/03-real-wordpress-data-dynamic-results.png)
+- [04 · Built for Every Screen](screenshots/04-built-for-every-screen.png)
+
+[Screenshot provenance, checksums and demo restoration](SCREENSHOTS.md)
+
 The two Nexora demonstrations use separate local sites and independently
-reproducible fixtures. Portfolio publication and final gallery production
-are separate stages.
+reproducible fixtures. Portfolio publication is a separate stage.

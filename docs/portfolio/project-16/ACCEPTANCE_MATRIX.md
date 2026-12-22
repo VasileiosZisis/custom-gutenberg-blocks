@@ -16,8 +16,9 @@ remain **22 PASS, 2 PARTIAL, and 0 FAIL**.
 Stage 7 repeated the floor package checks with the local v0.2.0 candidate.
 The [Stage 7 QA record](QUALITY_ASSURANCE.md#stage-7-release-candidate)
 updates AC01, AC02, AC12, AC13, AC17, and AC21–23 evidence. The owner’s practical
-accessibility checks complete AC18. The current totals are **23 PASS, 1 PARTIAL,
-and 0 FAIL**, with AC24 pending gallery evidence.
+accessibility checks complete AC18. The owner approved the four Stage 8
+[gallery masters](SCREENSHOTS.md), completing AC24. The current totals are
+**24 PASS, 0 PARTIAL, and 0 FAIL**.
 
 | ID | Requirement | Implementation | Test and environment | Result | Evidence and limitations |
 | --- | --- | --- | --- | --- | --- |
@@ -44,4 +45,4 @@ and 0 FAIL**, with AC24 pending gallery evidence.
 | AC21 | Original three blocks | Original block sources and shared bootstrap | Source and package browser workflows, released source comparison, Project 15 reproduction | PASS | Original fixtures and `project-15-regression.json` |
 | AC22 | Quality commands | package.json, composer.json, .gitattributes, test fixtures and verify.yml | Locked unit suite, lint, PHP syntax, integration, and production build | PASS | Stage 6C controlled Windows PHP LF checkout and local regression. Hosted CI verification remains pending. |
 | AC23 | Installable ZIP | scripts/package.mjs and .wp-env.package.json | ZIP allowlist, activation, PHP fixtures, and browser workflows | PASS | Stage 6C corrected ZIP verified in a fresh installation with no source plugin mount. |
-| AC24 | Documentation and genuine portfolio evidence | Project 16 docs and setup-nexora-insights.php | Technical handoff and genuine WordPress engineering evidence | PARTIAL | Stage 8 final Fiverr gallery assets remain pending |
+| AC24 | Documentation and genuine portfolio evidence | Project 16 docs and setup-nexora-insights.php | Four owner-approved Stage 8 compositions from the published v0.2.0 plugin on a disposable Nexora copy | PASS | [Gallery masters, capture provenance, and exact demo restoration](SCREENSHOTS.md) |

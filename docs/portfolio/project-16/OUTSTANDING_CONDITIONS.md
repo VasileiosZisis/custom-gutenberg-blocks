@@ -1,12 +1,15 @@
 # Stage 5F.1 outstanding conditions
 
-Stage 7 prepared v0.2.0 locally. AC18 is PASS based on the recorded keyboard
-and reflow evidence and the owner's practical accessibility checks. AC24 stays
-PARTIAL until the Stage 8 gallery is complete. Native Safari remains untested,
-and the Windows Playwright WebKit sequential-link limitation still applies.
-Hosted CI remains a publication gate. The owner approved the WebSocket
-remediation and recorded conditional acceptance of the remaining assessed
-development findings for v0.2.0.
+Stage 7 published v0.2.0 after all eight hosted verification jobs passed on
+the merge commit. AC18 is PASS based on the recorded keyboard and reflow
+evidence and the owner's practical accessibility checks. AC24 is PASS
+following the owner's visual approval of all four Stage 8 gallery masters.
+Native Safari remains untested, and the Windows Playwright WebKit
+sequential-link limitation still applies. The owner approved the WebSocket
+remediation and conditionally accepted the remaining assessed development
+findings for v0.2.0.
+[Stage 8 gallery record](SCREENSHOTS.md) ·
+[Merge-commit verification](https://github.com/VasileiosZisis/custom-gutenberg-blocks/actions/runs/51028211197) ·
 [Current security decision](SECURITY_REMEDIATION.md#stage-7-release-reassessment)
 
 ## Stage 7 practical accessibility results
